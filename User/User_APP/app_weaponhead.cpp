@@ -1,0 +1,111 @@
+#include "app_weaponhead.h"
+
+//========================================================================
+//=========================== 以下是夹爪控制相关 =============================
+//========================================================================
+void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
+{
+    // 准备状态
+    Gripper_Relesae;
+    CubicPlanner_x.Set_Target(GRIPPER_READY_ANGLE_X, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target(GRIPPER_READY_ANGLE_Z, 0.0f, 0.5f);
+    CubicPlanner_dm.Set_Target(GRIPPER_READY_ANGLE_DM, 0.0f, 0.5f);
+    // 等待抓取指令
+    while (!(flag_pick_begin))// && Math_Abs(briter_x.Get_Final_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Final_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
+    {
+        vTaskDelay(10);
+    }
+    flag_pick_begin = 0;
+    // 开始抓取
+    CubicPlanner_dm.Set_Target(-1.61f, 0.0f, 0.5f);
+    vTaskDelay(500);
+    Gripper_Catch;
+    vTaskDelay(500);
+    CubicPlanner_dm.Set_Target(0.04f, 0.0f, 0.5f);
+    vTaskDelay(500);
+    // 移动到对接高度
+    CubicPlanner_z.Set_Target(50.0f, 0.0f, 2.0f);
+    // 等待重抓或对接完成
+    while (1)
+    {
+        if (flag_pick_begin)
+        {
+            break;
+        }
+        if (flag_assmble_over)
+        {
+            flag_assmble_over = 0;
+            Gripper_Relesae;
+        }
+        vTaskDelay(10);
+    }
+}
+
+//========================================================================
+//=========================== 以下是夹爪硬件相关 =============================
+//========================================================================
+/**
+ * @brief 初始化
+ */
+void Class_WeaponHead::Init(void)
+{
+    // 编码器初始化
+    briter_x.Init();
+    briter_z.Init();
+
+    // 达妙4310初始化
+    motor_dm.Init(&hfdcan2, 0x04, 0x14, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 1.261194f);
+    motor_dm.Set_K_P(6.5f);
+    motor_dm.Set_K_D(0.9f);
+
+    // 大疆2006初始化
+    motor_2006_x.Init(&hfdcan1, Motor_DJI_ID_0x201, Motor_DJI_Control_Method_Briter_ANGLE);
+    motor_2006_x.PID_Omega.Init(4.5f, 0.5f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
+    motor_2006_x.PID_Briter.Init(4.5f, 0.5f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
+
+    motor_2006_z.Init(&hfdcan1, Motor_DJI_ID_0x202, Motor_DJI_Control_Method_Briter_ANGLE);
+    motor_2006_z.PID_Omega.Init(4.5f, 0.5f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
+    motor_2006_x.PID_Briter.Init(4.5f, 0.5f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
+
+    // 上电保存零点
+    motor_dm.FDCAN_Send_Enter();
+    HAL_Delay(500);
+    CubicPlanner_x.CubicPlanner_Reset(briter_x.Get_Final_Angle());
+    CubicPlanner_z.CubicPlanner_Reset(briter_z.Get_Final_Angle());
+    CubicPlanner_dm.CubicPlanner_Reset(motor_dm.Get_Now_Angle());
+}
+
+/**
+ * @brief 定时器中断回调函数
+ */
+void Class_WeaponHead::TIM_5ms_PeriodElapsedCallback()
+{
+    // 三次多项式规划
+    CubicPlanner_x.TIM_CubicPlanner_PeriodElapsedCallback(0.005f);
+    CubicPlanner_z.TIM_CubicPlanner_PeriodElapsedCallback(0.005f);
+    CubicPlanner_dm.TIM_CubicPlanner_PeriodElapsedCallback(0.005f);
+
+    // 更新目标值
+    motor_2006_x.Set_Target_Angle(CubicPlanner_x.Get_Out_Pos());
+    motor_2006_z.Set_Target_Angle(CubicPlanner_z.Get_Out_Pos());
+    motor_dm.Set_Control_Angle(CubicPlanner_dm.Get_Out_Pos());
+}
+
+/**
+ * @brief 定时器中断回调函数
+ */
+void Class_WeaponHead::TIM_1ms_PeriodElapsedCallback()
+{
+    // 同步编码器值到真实值
+    motor_2006_x.Set_Briter_Angle(briter_x.Get_Final_Angle());
+    motor_2006_z.Set_Briter_Angle(briter_z.Get_Final_Angle());
+
+    // 大疆PID计算
+    motor_2006_x.TIM_Calculate_PeriodElapsedCallback();
+    motor_2006_z.TIM_Calculate_PeriodElapsedCallback();
+
+    // 达妙计算回调
+    motor_dm.TIM_Send_PeriodElapsedCallback();
+
+    TIM_1ms_FDCAN_PeriodElapsedCallback();
+}
