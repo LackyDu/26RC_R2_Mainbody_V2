@@ -7,8 +7,8 @@
 #include "alg_CubicPlanner.h"
 #include "cmsis_os.h"
 
-#define Gripper_Catch HAL_GPIO_WritePin(GPIOE, GPIO_PIN_13, GPIO_PIN_SET);
-#define Gripper_Relesae HAL_GPIO_WritePin(GPIOE, GPIO_PIN_13, GPIO_PIN_RESET);
+#define Gripper_Catch HAL_GPIO_WritePin(GPIOC, GPIO_PIN_15, GPIO_PIN_SET);
+#define Gripper_Relesae HAL_GPIO_WritePin(GPIOC, GPIO_PIN_15, GPIO_PIN_RESET);
 #define GRIPPER_READY_ANGLE_X 48.98f
 #define GRIPPER_READY_ANGLE_Z 34.5f
 #define GRIPPER_READY_ANGLE_DM 0.04f

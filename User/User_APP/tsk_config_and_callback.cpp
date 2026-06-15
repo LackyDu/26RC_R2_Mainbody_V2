@@ -154,13 +154,11 @@ void Task_Init()
     // 使能调度时钟
     HAL_TIM_Base_Start_IT(&htim5);
 
+    // PWM初始化
+    HAL_TIM_PWM_Start(&htim12, TIM_CHANNEL_2);
+
     // 机器人战车!初始化
     R2.Init();
-
-    // // 上电归位目标角度
-    // R2.WeaponHead.Briter_pos_slope.Set_Target(48.98f);
-    // R2.WeaponHead.Briter_pos_slope_2.Set_Target(47.0f);
-
 
     HAL_Delay(500);
     init_finished = true;
@@ -199,8 +197,12 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[0] = R2.WeaponHead.CubicPlanner_x.Get_Out_Pos();
         tempFloat[1] = R2.WeaponHead.CubicPlanner_z.Get_Out_Pos();
         tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
+        tempFloat[3] = R2.WeaponHead.briter_x.Get_Final_Angle();
+        tempFloat[4] = R2.WeaponHead.briter_z.Get_Final_Angle();
+        tempFloat[5] = R2.WeaponHead.motor_2006_x.PID_Briter.Get_Out();
+        tempFloat[6] = R2.WeaponHead.motor_2006_z.PID_Briter.Get_Out();
 
-        Vofa_Transmit(&huart1, 5);
+        Vofa_Transmit(&huart1, 7);
 
         //光通信模块发送
         // R2.Optical_Module.Transmit();
