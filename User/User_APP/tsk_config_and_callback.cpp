@@ -108,12 +108,12 @@ void Device_FDCAN3_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
         {
         case (0x01):
             {
-                R2.WeaponHead.briter_x.CAN_Decode(FDCAN_RxMessage->Data);
+                R2.WeaponHead.briter_x.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
         case (0x02):
             {
-                R2.WeaponHead.briter_z.CAN_Decode(FDCAN_RxMessage->Data);
+                R2.WeaponHead.briter_z.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
         default:
@@ -197,8 +197,8 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[0] = R2.WeaponHead.CubicPlanner_x.Get_Out_Pos();
         tempFloat[1] = R2.WeaponHead.CubicPlanner_z.Get_Out_Pos();
         tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
-        tempFloat[3] = R2.WeaponHead.briter_x.Get_Final_Angle();
-        tempFloat[4] = R2.WeaponHead.briter_z.Get_Final_Angle();
+        tempFloat[3] = R2.WeaponHead.briter_x.Get_Now_Angle();
+        tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
         tempFloat[5] = R2.WeaponHead.motor_2006_x.PID_Briter.Get_Out();
         tempFloat[6] = R2.WeaponHead.motor_2006_z.PID_Briter.Get_Out();
 

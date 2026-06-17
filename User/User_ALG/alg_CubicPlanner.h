@@ -3,6 +3,8 @@
 
 #include "drv_math.h"
 
+#define ARRIVED_DISTANCE 0.01f
+
 class Class_CubicPlanner
 {
 public:

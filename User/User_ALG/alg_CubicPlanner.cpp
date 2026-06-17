@@ -47,7 +47,7 @@ void Class_CubicPlanner::CubicPlanner_Calculate()
  */
 void Class_CubicPlanner::Set_Target(float Target_Pos, float Target_Vel, float T)
 {
-    if (Math_Abs(Target_Pos - End_Pos) > 1.00f)
+    if (Math_Abs(Target_Pos - End_Pos) > ARRIVED_DISTANCE)
     {
         // 当前瞬间作为新的起点
         Start_Pos = Out_Pos;

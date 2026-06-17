@@ -11,7 +11,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     CubicPlanner_z.Set_Target(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
     CubicPlanner_dm.Set_Target(GRIPPER_READY_ANGLE_DM, 0.0f, 1.0f);
     // 等待抓取指令
-    while (!(flag_pick_begin && Math_Abs(briter_x.Get_Final_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Final_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
+    while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
     {
         vTaskDelay(10);
     }
@@ -64,14 +64,14 @@ void Class_WeaponHead::Init(void)
     motor_2006_z.PID_Briter.Init(9.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
 
     // 编码器初始化
-    briter_x.Init();
-    briter_z.Init();
+    briter_x.Init(&hfdcan3,0x01);
+    briter_z.Init(&hfdcan3,0x02);
 
     // 上电保存零点
     motor_dm.FDCAN_Send_Enter();
     HAL_Delay(500);
-    CubicPlanner_x.CubicPlanner_Reset(briter_x.Get_Final_Angle());
-    CubicPlanner_z.CubicPlanner_Reset(briter_z.Get_Final_Angle());
+    CubicPlanner_x.CubicPlanner_Reset(briter_x.Get_Now_Angle());
+    CubicPlanner_z.CubicPlanner_Reset(briter_z.Get_Now_Angle());
     CubicPlanner_dm.CubicPlanner_Reset(motor_dm.Get_Now_Angle());
 }
 
@@ -97,8 +97,8 @@ void Class_WeaponHead::TIM_5ms_PeriodElapsedCallback()
 void Class_WeaponHead::TIM_1ms_PeriodElapsedCallback()
 {
     // 同步编码器值到真实值
-    motor_2006_x.Set_Briter_Angle(briter_x.Get_Final_Angle());
-    motor_2006_z.Set_Briter_Angle(briter_z.Get_Final_Angle());
+    motor_2006_x.Set_Briter_Angle(briter_x.Get_Now_Angle());
+    motor_2006_z.Set_Briter_Angle(briter_z.Get_Now_Angle());
 
     // 大疆PID计算
     motor_2006_x.TIM_Calculate_PeriodElapsedCallback();
