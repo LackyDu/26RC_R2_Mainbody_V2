@@ -6,10 +6,10 @@
 void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 {
     // 准备状态
-    Gripper_Relesae;
-    CubicPlanner_x.Set_Target(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
-    CubicPlanner_z.Set_Target(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
-    CubicPlanner_dm.Set_Target(GRIPPER_READY_ANGLE_DM, 0.0f, 1.0f);
+    Gripper_Release;
+    CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
+    CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
+    CubicPlanner_dm.Set_Target_t(GRIPPER_READY_ANGLE_DM, 0.0f, 1.0f);
     // 等待抓取指令
     while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
     {
@@ -17,14 +17,14 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     }
     flag_pick_begin = 0;
     // 开始抓取
-    CubicPlanner_dm.Set_Target(-1.61f, 0.0f, 0.5f);
+    CubicPlanner_dm.Set_Target_t(GRIPPER_CATCH_ANGLE_DM, 0.0f, 0.5f);
     vTaskDelay(500);
     Gripper_Catch;
     vTaskDelay(500);
-    CubicPlanner_dm.Set_Target(0.04f, 0.0f, 0.5f);
+    CubicPlanner_dm.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_DM, 0.0f, 0.5f);
     vTaskDelay(500);
     // 移动到对接高度
-    CubicPlanner_z.Set_Target(50.0f, 0.0f, 0.5f);
+    CubicPlanner_z.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_Z, 0.0f, 0.5f);
     // 等待重抓或对接完成
     while (1)
     {
@@ -32,10 +32,10 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
         {
             break;
         }
-        if (flag_assmble_over)
+        if (flag_assemble_over)
         {
-            flag_assmble_over = 0;
-            Gripper_Relesae;
+            flag_assemble_over = 0;
+            Gripper_Release;
         }
         vTaskDelay(10);
     }
@@ -47,7 +47,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 /**
  * @brief 初始化
  */
-void Class_WeaponHead::Init(void)
+void Class_WeaponHead::Init()
 {
     // 达妙4310初始化
     motor_dm.Init(&hfdcan2, 0x04, 0x14, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 1.261194f);

@@ -221,7 +221,7 @@ void Vofa_Control_Task(void* argument)
     while (1)
     {
         R2.WeaponHead.flag_pick_begin = VofaData[17];
-        R2.WeaponHead.flag_assmble_over = VofaData[18];
+        R2.WeaponHead.flag_assemble_over = VofaData[18];
         vTaskDelay(100);
     }
 }

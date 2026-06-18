@@ -1,21 +1,21 @@
 /**
-* 机械臂三次多项式规划
+ * 机械臂三次多项式规划
  */
 #include "alg_CubicPlanner.h"
 
 /**
- * 清除规划数据
+ * @brief 清除规划数据
  */
 void Class_CubicPlanner::CubicPlanner_Reset(float Current_Pos)
 {
     // 真实值赋给当前值
     Start_Pos = Current_Pos;
-    End_Pos   = Current_Pos;
-    Out_Pos   = Current_Pos;
+    End_Pos = Current_Pos;
+    Out_Pos = Current_Pos;
 }
 
 /**
- * 计算三次多项式系数
+ * @brief 计算三次多项式系数
  */
 void Class_CubicPlanner::CubicPlanner_Calculate()
 {
@@ -43,9 +43,12 @@ void Class_CubicPlanner::CubicPlanner_Calculate()
 }
 
 /**
- * 动态打断并更新目标
+ * @brief 动态打断并更新目标（控制时间）
+ * @param Target_Pos 目标位置（单位：自定义）
+ * @param Target_Vel 目标速度（单位：自定义/s）
+ * @param T  运动规划时间（单位：s）
  */
-void Class_CubicPlanner::Set_Target(float Target_Pos, float Target_Vel, float T)
+void Class_CubicPlanner::Set_Target_t(float Target_Pos, float Target_Vel, float T)
 {
     if (Math_Abs(Target_Pos - End_Pos) > ARRIVED_DISTANCE)
     {
@@ -63,7 +66,27 @@ void Class_CubicPlanner::Set_Target(float Target_Pos, float Target_Vel, float T)
 }
 
 /**
- * 实时插补计算
+ * @brief 动态打断并更新目标（控制平均速度）
+ * @param Target_Pos 目标位置（单位：自定义）
+ * @param Target_Vel 目标速度（单位：自定义/s）
+ * @param Ave_Speed 平均速度（单位：自定义/s)
+ */
+void Class_CubicPlanner::Set_Target_v(float Target_Pos, float Target_Vel, float Ave_Speed)
+{
+    // 确保传入为正数
+    Ave_Speed = Math_Abs(Ave_Speed);
+    if (Ave_Speed < 0.001f)
+    {
+        Ave_Speed = 0.001f;
+    }
+
+    float T = Math_Abs(Target_Pos - Out_Pos) / Ave_Speed;
+    Set_Target_t(Target_Pos, Target_Vel, T);
+}
+
+/**
+ * @brief 实时插补计算
+ * @param dT 中断回调周期
  */
 void Class_CubicPlanner::TIM_CubicPlanner_PeriodElapsedCallback(float dT)
 {

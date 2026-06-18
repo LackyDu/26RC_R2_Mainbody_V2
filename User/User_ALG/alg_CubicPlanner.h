@@ -10,7 +10,8 @@ class Class_CubicPlanner
 public:
     void CubicPlanner_Reset(float Current_Pos);
     void CubicPlanner_Calculate();
-    void Set_Target(float Target_Pos, float Target_Vel, float T);
+    void Set_Target_t(float Target_Pos, float Target_Vel, float T);
+    void Set_Target_v(float Target_Pos, float Target_Vel, float Ave_Speed);
     void TIM_CubicPlanner_PeriodElapsedCallback(float dT);
     inline float Get_Out_Pos();
     inline float Get_Out_Vel();
