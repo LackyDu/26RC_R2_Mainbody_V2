@@ -56,6 +56,11 @@ void Device_FDCAN1_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
                 R2.WeaponHead.motor_2006_z.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
                 break;
             }
+        case(0x203):
+            {
+                R2.SliderArm.motor_2006_clamp.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
+                break;
+            }
         default:
             break;
         }
@@ -201,8 +206,10 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
         tempFloat[5] = R2.WeaponHead.motor_2006_x.PID_Briter.Get_Out();
         tempFloat[6] = R2.WeaponHead.motor_2006_z.PID_Briter.Get_Out();
+        tempFloat[7] = R2.SliderArm.CubicPlanner_clamp.Get_Out_Pos();
+        tempFloat[8] = R2.SliderArm.motor_2006_clamp.Get_Now_Current();
 
-        Vofa_Transmit(&huart1, 7);
+        Vofa_Transmit(&huart1, 9);
 
         //光通信模块发送
         // R2.Optical_Module.Transmit();
@@ -220,6 +227,7 @@ void Vofa_Control_Task(void* argument)
 {
     while (1)
     {
+        R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
         R2.WeaponHead.flag_pick_begin = VofaData[17];
         R2.WeaponHead.flag_assemble_over = VofaData[18];
         vTaskDelay(100);
@@ -273,6 +281,7 @@ void Planner_Calculate_Task(void* argument)
     while (1)
     {
         R2.WeaponHead.TIM_5ms_PeriodElapsedCallback();
+        R2.SliderArm.TIM_5ms_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }
 }
@@ -286,6 +295,8 @@ void PID_Calculate_Task(void* argument)
     for (;;)
     {
         R2.WeaponHead.TIM_1ms_PeriodElapsedCallback();
+        R2.SliderArm.TIM_1ms_PeriodElapsedCallback();
+        TIM_1ms_FDCAN_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
     }
 }

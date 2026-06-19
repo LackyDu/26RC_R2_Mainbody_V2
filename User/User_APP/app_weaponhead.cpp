@@ -106,6 +106,4 @@ void Class_WeaponHead::TIM_1ms_PeriodElapsedCallback()
 
     // 达妙计算回调
     motor_dm.TIM_Send_PeriodElapsedCallback();
-
-    TIM_1ms_FDCAN_PeriodElapsedCallback();
 }

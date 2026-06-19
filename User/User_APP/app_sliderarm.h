@@ -1,0 +1,18 @@
+#ifndef __APP_SLIDERARM_H
+#define __APP_SLIDERARM_H
+
+#include "dvc_motor_dji_h7.h"
+#include "alg_CubicPlanner.h"
+
+class Class_SliderArm
+{
+public:
+    Class_Motor_DJI_C610 motor_2006_clamp;
+    Class_CubicPlanner CubicPlanner_clamp;
+
+    void Init();
+    void TIM_1ms_PeriodElapsedCallback();
+    void TIM_5ms_PeriodElapsedCallback();
+};
+
+#endif

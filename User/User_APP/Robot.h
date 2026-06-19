@@ -14,6 +14,7 @@
 #include "drv_buzzer.h"
 #include "Optical_Module.h"
 #include "app_weaponhead.h"
+#include "app_sliderarm.h"
 
 // .C file:
 extern "C" {              // 使用 C 语言链接方式
@@ -39,7 +40,8 @@ public:
     Class_Buzzer Buzzer;
     // 武器头
     Class_WeaponHead WeaponHead;
-
+    // 滑轨臂
+    Class_SliderArm SliderArm;
 
 
     /*存放R1和R2之间通信的相关值*/

@@ -11,8 +11,11 @@
  */
 void Class_Robot::Init()
 {
-    //取头初始化
+    // 取头初始化
     WeaponHead.Init();
+
+    // 滑轨臂初始化
+    SliderArm.Init();
 }
 
 /**
