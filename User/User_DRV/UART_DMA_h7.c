@@ -35,6 +35,7 @@
 #include "vofa.h"
 #include "tsk_config_and_callback.h"
 #include "vision_uart.h"
+#include "chassis_communication.h"
 #include <stdio.h>
 #include "core_cm7.h"   // 提供 SCB_InvalidateDCache_by_Addr 函数
 
@@ -55,16 +56,16 @@ uint8_t buffer_receive_10[buffer_receive_length_10];
   * @param[in]      长度值【0-128】
   * @retval         none
   */
-static void UART1_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART2_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART3_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART4_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART5_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART6_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART7_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART8_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART9_Receive_Serve(uint8_t *buffer, uint8_t length);
-static void UART10_Receive_Serve(uint8_t *buffer, uint8_t length);
+static void UART1_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART2_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART3_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART4_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART5_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART6_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART7_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART8_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART9_Receive_Serve(uint8_t* buffer, uint8_t length);
+static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length);
 
 
 static uint16_t uart2_last_pos = 0;
@@ -78,7 +79,7 @@ static uint16_t uart7_last_pos = 0;
   * @param[in]      长度  【1-128】
   * @retval         none
   */
-void UART_DMA_Receive_init(UART_HandleTypeDef *usart, uint8_t *buffer, uint8_t length)
+void UART_DMA_Receive_init(UART_HandleTypeDef* usart, uint8_t* buffer, uint8_t length)
 {
     // 1. 强行清除溢出错误 (ORE) 标志位，防止之前的积压锁死 DMA
     __HAL_UART_CLEAR_FLAG(usart, UART_CLEAR_OREF);
@@ -86,9 +87,10 @@ void UART_DMA_Receive_init(UART_HandleTypeDef *usart, uint8_t *buffer, uint8_t l
     // 2. 清除可能误触发的空闲标志位
     __HAL_UART_CLEAR_IDLEFLAG(usart);
 
-    __HAL_UART_ENABLE_IT(usart,UART_IT_IDLE);
-    HAL_UART_Receive_DMA(usart,buffer,length);//打开DMA接收
+    __HAL_UART_ENABLE_IT(usart, UART_IT_IDLE);
+    HAL_UART_Receive_DMA(usart, buffer, length); //打开DMA接收
 }
+
 /**
   * @brief          串口DMA接收中断函数->放入《USER CODE BEGIN USARTX_IRQn 1》 中
   * @param[in]      UART接口
@@ -118,12 +120,12 @@ void UART_DMA_Receive_init(UART_HandleTypeDef *usart, uint8_t *buffer, uint8_t l
 // 	  HAL_UART_Receive_DMA(usart, buffer, length);//重新打开DMA接收
 //  }
 //}
-void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint8_t *buffer, uint8_t length)
+void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint8_t* buffer, uint8_t length)
 {
-    if(__HAL_UART_GET_FLAG(usart, UART_FLAG_IDLE))
+    if (__HAL_UART_GET_FLAG(usart, UART_FLAG_IDLE))
     {
         /* ==================== UART2：环形DMA ==================== */
-        if(usart == &huart2)
+        if (usart == &huart2)
         {
             /* 先读NDTR（锁定当前位置） */
             uint16_t curr_pos = buffer_receive_length_2 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
@@ -133,7 +135,7 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint
 
             uint16_t data_len;
 
-            if(curr_pos >= uart2_last_pos)
+            if (curr_pos >= uart2_last_pos)
             {
                 data_len = curr_pos - uart2_last_pos;
                 Vision_UART2_Parse(&buffer_receive_2[uart2_last_pos], data_len);
@@ -144,7 +146,7 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint
                 data_len = buffer_receive_length_2 - uart2_last_pos;
                 Vision_UART2_Parse(&buffer_receive_2[uart2_last_pos], data_len);
 
-                if(curr_pos > 0)
+                if (curr_pos > 0)
                 {
                     Vision_UART2_Parse(&buffer_receive_2[0], curr_pos);
                 }
@@ -152,22 +154,22 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint
 
             uart2_last_pos = curr_pos;
         }
-        else if(usart == &huart7)
+        else if (usart == &huart7)
         {
             uint16_t curr_pos = buffer_receive_length_7 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
             __HAL_UART_CLEAR_IDLEFLAG(usart);
             uint16_t data_len;
 
-            if(curr_pos >= uart7_last_pos)
+            if (curr_pos >= uart7_last_pos)
             {
                 data_len = curr_pos - uart7_last_pos;
-                if(data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
+                if (data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
             }
             else
             {
                 data_len = buffer_receive_length_7 - uart7_last_pos;
-                if(data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
-                if(curr_pos > 0) Vision_UART7_Parse(&buffer_receive_7[0], curr_pos);
+                if (data_len) Vision_UART7_Parse(&buffer_receive_7[uart7_last_pos], data_len);
+                if (curr_pos > 0) Vision_UART7_Parse(&buffer_receive_7[0], curr_pos);
             }
             uart7_last_pos = curr_pos;
         }
@@ -177,20 +179,20 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint
             HAL_UART_DMAStop(usart);
 
             /* 读取长度 */
-            uint8_t real_length = length - (uint8_t)(((DMA_Stream_TypeDef *)DMA->Instance)->NDTR);
+            uint8_t real_length = length - (uint8_t)(((DMA_Stream_TypeDef*)DMA->Instance)->NDTR);
 
             /* 清IDLE（放这里更安全） */
             __HAL_UART_CLEAR_IDLEFLAG(usart);
 
-            if(usart == &huart1) UART1_Receive_Serve(buffer, real_length);//选择解码程序
+            if (usart == &huart1) UART1_Receive_Serve(buffer, real_length); //选择解码程序
             //if(usart == &huart3) UART3_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart4) UART4_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart5) UART5_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart6) UART6_Receive_Serve(buffer, real_length);//选择解码程序
-            if(usart == &huart7) UART7_Receive_Serve(buffer, real_length);//选择解码程序
+            //if(usart == &huart7) UART7_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart8) UART8_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart9) UART9_Receive_Serve(buffer, real_length);//选择解码程序
-            if(usart == &huart10) UART10_Receive_Serve(buffer, real_length);//选择解码程序
+            if (usart == &huart10) UART10_Receive_Serve(buffer, real_length); //选择解码程序
 
             /* 重新开启DMA */
             HAL_UART_Receive_DMA(usart, buffer, length);
@@ -203,25 +205,26 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef *usart, DMA_HandleTypeDef *DMA, uint
   * @param[in]      UART接口
   * @retval         none
   */
-void HAL_UART_ErrorCallback (UART_HandleTypeDef *huart)
+void HAL_UART_ErrorCallback(UART_HandleTypeDef* huart)
 {
     __HAL_UNLOCK(huart);
 
-	if(__HAL_UART_GET_FLAG(huart, UART_FLAG_ORE) != RESET)
-	{
-		__HAL_UART_CLEAR_FLAG(huart, UART_CLEAR_OREF);      		//清除溢出中断
-	    volatile uint32_t tmp;
-	    tmp = huart->Instance->RDR; // 读出数据寄存器清空错误
-	    (void)tmp;
-		__HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);
-	}
+    if (__HAL_UART_GET_FLAG(huart, UART_FLAG_ORE) != RESET)
+    {
+        __HAL_UART_CLEAR_FLAG(huart, UART_CLEAR_OREF); //清除溢出中断
+        volatile uint32_t tmp;
+        tmp = huart->Instance->RDR; // 读出数据寄存器清空错误
+        (void)tmp;
+        __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);
+    }
 }
+
 //UART1中断接收函数
-static void UART1_Receive_Serve(uint8_t *buffer, uint8_t length)
+static void UART1_Receive_Serve(uint8_t* buffer, uint8_t length)
 {
     Vofa_UART_Receive(buffer, length);
-
 }
+
 // //UART2中断接收函数
 // static void UART2_Receive_Serve(uint8_t *buffer, uint8_t length)
 // {
@@ -266,7 +269,7 @@ static void UART1_Receive_Serve(uint8_t *buffer, uint8_t length)
 //     //HAL_UART_Transmit(&huart9,buffer,length,0xff);
 // }
 //UART10中断接收函数
-static void UART10_Receive_Serve(uint8_t *buffer, uint8_t length)
+static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length)
 {
-
+    get_chassis_data(buffer, length);
 }

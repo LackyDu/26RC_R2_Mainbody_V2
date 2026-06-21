@@ -57,6 +57,10 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define POWER_5V_Pin GPIO_PIN_15
+#define POWER_5V_GPIO_Port GPIOC
+#define weaponhead_Pin GPIO_PIN_13
+#define weaponhead_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 

@@ -140,7 +140,7 @@ void Device_FDCAN3_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
  */
 void Task_Init()
 {
-    HAL_Delay(500);
+    HAL_Delay(2000);
 
     // FDCAN 总线初始化
     FDCAN_Init(&hfdcan1, Device_FDCAN1_Callback);
@@ -202,9 +202,9 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[0] = R2.WeaponHead.CubicPlanner_x.Get_Out_Pos();
         tempFloat[1] = R2.WeaponHead.CubicPlanner_z.Get_Out_Pos();
         tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
-        tempFloat[3] = R2.WeaponHead.briter_x.Get_Now_Angle();
-        tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
-        tempFloat[5] = R2.WeaponHead.motor_2006_x.PID_Briter.Get_Out();
+        tempFloat[3] = R2.WeaponHead.motor_2006_x.PID_Briter.Target;
+        tempFloat[4] = R2.WeaponHead.briter_x.Get_Now_Angle();
+        tempFloat[5] = R2.WeaponHead.briter_z.Get_Now_Angle();
         tempFloat[6] = R2.WeaponHead.motor_2006_z.PID_Briter.Get_Out();
         tempFloat[7] = R2.SliderArm.CubicPlanner_clamp.Get_Out_Pos();
         tempFloat[8] = R2.SliderArm.motor_2006_clamp.Get_Now_Current();
@@ -228,8 +228,13 @@ void Vofa_Control_Task(void* argument)
     while (1)
     {
         R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
-        R2.WeaponHead.flag_pick_begin = VofaData[17];
-        R2.WeaponHead.flag_assemble_over = VofaData[18];
+        flag_pick_begin = VofaData[17];
+        flag_assemble_over = VofaData[18];
+        if (VofaData[16])
+        {
+            R2.WeaponHead.briter_x.Set_Angle_Zero();
+            R2.WeaponHead.briter_z.Set_Angle_Zero();
+        }
         vTaskDelay(100);
     }
 }

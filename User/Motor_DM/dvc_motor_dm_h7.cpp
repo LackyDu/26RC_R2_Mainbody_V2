@@ -457,7 +457,7 @@ void Class_Motor_DM_Normal::Output()
 
 /**
  * @brief 电机初始化
- * 
+ *
  * @param hcan 绑定的CAN总线
  * @param __CAN_Rx_ID 绑定的CAN ID
  * @param __Motor_DM_Control_Method 电机控制方式, 默认角度

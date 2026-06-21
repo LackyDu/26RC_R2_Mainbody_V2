@@ -3,13 +3,18 @@
 //========================================================================
 //=========================== 以下是夹爪控制相关 =============================
 //========================================================================
+
+// 标志位
+uint8_t flag_pick_begin = 0; // 开始抓取
+uint8_t flag_assemble_over = 0; // 对接完成
+
 void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 {
     // 准备状态
     Gripper_Release;
     CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
-    CubicPlanner_dm.Set_Target_t(GRIPPER_READY_ANGLE_DM, 0.0f, 1.0f);
+    CubicPlanner_dm.Set_Target_v(GRIPPER_READY_ANGLE_DM, 0.0f, 10.0f);
     // 等待抓取指令
     while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
     {
@@ -23,6 +28,9 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     vTaskDelay(500);
     CubicPlanner_dm.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_DM, 0.0f, 0.5f);
     vTaskDelay(500);
+    // 给底盘发送完成信号
+    uint8_t buffer[3] = {TX_HEADER, 0x01,TX_TAIL};
+    HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
     // 移动到对接高度
     CubicPlanner_z.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_Z, 0.0f, 0.5f);
     // 等待重抓或对接完成
@@ -36,6 +44,9 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
         {
             flag_assemble_over = 0;
             Gripper_Release;
+            vTaskDelay(500);
+            uint8_t buffer[3] = {TX_HEADER, 0x02,TX_TAIL};
+            HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
         }
         vTaskDelay(10);
     }
@@ -50,22 +61,22 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 void Class_WeaponHead::Init()
 {
     // 达妙4310初始化
-    motor_dm.Init(&hfdcan2, 0x04, 0x14, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 1.261194f);
-    motor_dm.Set_K_P(15.0f);
+    motor_dm.Init(&hfdcan2, 0x04, 0x14, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 30.0f, 10.0f, 10.261194f);
+    motor_dm.Set_K_P(100.0f);
     motor_dm.Set_K_D(0.9f);
 
     // 大疆2006初始化
     motor_2006_x.Init(&hfdcan1, Motor_DJI_ID_0x201, Motor_DJI_Control_Method_Briter_ANGLE);
     motor_2006_x.PID_Omega.Init(5.0f, 0.05f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
-    motor_2006_x.PID_Briter.Init(9.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
+    motor_2006_x.PID_Briter.Init(15.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
 
     motor_2006_z.Init(&hfdcan1, Motor_DJI_ID_0x202, Motor_DJI_Control_Method_Briter_ANGLE);
-    motor_2006_z.PID_Omega.Init(5.0f, 0.05f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
-    motor_2006_z.PID_Briter.Init(9.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.00);
+    motor_2006_z.PID_Omega.Init(5.0f, 0.05f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
+    motor_2006_z.PID_Briter.Init(15.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01);
 
     // 编码器初始化
-    briter_x.Init(&hfdcan3,0x01);
-    briter_z.Init(&hfdcan3,0x02);
+    briter_x.Init(&hfdcan3, 0x01);
+    briter_z.Init(&hfdcan3, 0x02);
 
     // 上电保存零点
     motor_dm.FDCAN_Send_Enter();
