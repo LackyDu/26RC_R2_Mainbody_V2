@@ -70,6 +70,7 @@ static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length);
 
 static uint16_t uart2_last_pos = 0;
 static uint16_t uart7_last_pos = 0;
+static uint16_t uart10_last_pos = 0;
 
 
 /**
@@ -173,6 +174,25 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
             }
             uart7_last_pos = curr_pos;
         }
+        else if (usart == &huart10)
+        {
+            uint16_t curr_pos = buffer_receive_length_10 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
+            __HAL_UART_CLEAR_IDLEFLAG(usart);
+            uint16_t data_len;
+
+            if (curr_pos >= uart10_last_pos)
+            {
+                data_len = curr_pos - uart10_last_pos;
+                if (data_len) Vision_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+            }
+            else
+            {
+                data_len = buffer_receive_length_10 - uart10_last_pos;
+                if (data_len) Vision_UART10_Parse(&buffer_receive_10[uart10_last_pos], data_len);
+                if (curr_pos > 0) Vision_UART10_Parse(&buffer_receive_10[0], curr_pos);
+            }
+            uart10_last_pos = curr_pos;
+        }
         else
         {
             /* 先Stop DMA */
@@ -192,7 +212,7 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
             //if(usart == &huart7) UART7_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart8) UART8_Receive_Serve(buffer, real_length);//选择解码程序
             //if(usart == &huart9) UART9_Receive_Serve(buffer, real_length);//选择解码程序
-            if (usart == &huart10) UART10_Receive_Serve(buffer, real_length); //选择解码程序
+            //if (usart == &huart10) UART10_Receive_Serve(buffer, real_length); //选择解码程序
 
             /* 重新开启DMA */
             HAL_UART_Receive_DMA(usart, buffer, length);
@@ -255,7 +275,11 @@ static void UART1_Receive_Serve(uint8_t* buffer, uint8_t length)
 //
 //     //HAL_UART_Transmit(&huart6,buffer,length,0xff);
 // }
-
+// //UART7中断接收函数
+// static void UART7_Receive_Serve(uint8_t* buffer, uint8_t length)
+// {
+//     get_vision_data(buffer, length);
+// }
 //UART8中断接收函数
 // static void UART8_Receive_Serve(uint8_t *buffer, uint8_t length)
 // {
@@ -269,7 +293,7 @@ static void UART1_Receive_Serve(uint8_t* buffer, uint8_t length)
 //     //HAL_UART_Transmit(&huart9,buffer,length,0xff);
 // }
 //UART10中断接收函数
-static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length)
-{
-    get_chassis_data(buffer, length);
-}
+// static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length)
+// {
+//     get_chassis_data(buffer, length);
+// }

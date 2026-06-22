@@ -7,6 +7,8 @@
 // 标志位
 uint8_t flag_pick_begin = 0; // 开始抓取
 uint8_t flag_assemble_over = 0; // 对接完成
+// 视觉坐标
+float vision_pos_x = 0;
 
 void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
 {
@@ -29,8 +31,8 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     CubicPlanner_dm.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_DM, 0.0f, 0.5f);
     vTaskDelay(500);
     // 给底盘发送完成信号
-    uint8_t buffer[3] = {TX_HEADER, 0x01,TX_TAIL};
-    HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
+    uint8_t buffer1[3] = {CHASSIS_TX_HEADER, 0x01,CHASSIS_TX_TAIL};
+    HAL_UART_Transmit(&huart10, buffer1, 3, 0xff);
     // 移动到对接高度
     CubicPlanner_z.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_Z, 0.0f, 0.5f);
     // 等待重抓或对接完成
@@ -45,8 +47,8 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
             flag_assemble_over = 0;
             Gripper_Release;
             vTaskDelay(500);
-            uint8_t buffer[3] = {TX_HEADER, 0x02,TX_TAIL};
-            HAL_UART_Transmit(&huart10, buffer, 3, 0xff);
+            uint8_t buffer2[3] = {CHASSIS_TX_HEADER, 0x02,CHASSIS_TX_TAIL};
+            HAL_UART_Transmit(&huart10, buffer2, 3, 0xff);
         }
         vTaskDelay(10);
     }

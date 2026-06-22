@@ -1,11 +1,50 @@
 #include "chassis_communication.h"
 
-uint8_t chassis_cmd;
+typedef struct
+{
+    uint8_t buf[3];
+    uint8_t cnt;
+} UART10_Frame_t;
+
+static UART10_Frame_t uart10_frame = {0};
+
+// 底盘解包处理
+void Vision_UART10_Parse(uint8_t* data, uint16_t len)
+{
+    for (uint16_t i = 0; i < len; i++)
+    {
+        uint8_t byte = data[i];
+
+        if (uart10_frame.cnt == 0)
+        {
+            if (byte == CHASSIS_RX_HEADER)
+            {
+                uart10_frame.buf[0] = byte;
+                uart10_frame.cnt = 1;
+            }
+            continue;
+        }
+
+        uart10_frame.buf[uart10_frame.cnt++] = byte;
+
+        if (uart10_frame.cnt == 3)
+        {
+            if (uart10_frame.buf[2] == CHASSIS_RX_TAIL)
+            {
+                get_chassis_data(uart10_frame.buf, 3);
+            }
+            uart10_frame.cnt = 0;
+        }
+
+        if (uart10_frame.cnt > 3)
+            uart10_frame.cnt = 0;
+    }
+}
 
 void get_chassis_data(uint8_t* buffer, uint8_t length)
 {
-    if (length != 3) return; // 视觉数据帧固定长度为 3
-    if (buffer[0] == RX_HEADER && buffer[2] == RX_TAIL) //帧头帧尾判断
+    if (length != 3) return; // 底盘数据帧固定长度为 3
+    if (buffer[0] == CHASSIS_RX_HEADER && buffer[2] == CHASSIS_RX_TAIL) //帧头帧尾判断
     {
         if (buffer[1] == 0x01)
         {
@@ -15,5 +54,14 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_assemble_over = 1;
         }
+    }
+}
+
+void get_vision_data(uint8_t* buffer, uint8_t length)
+{
+    if (length != 6) return; // 视觉数据帧固定长度为 6
+    if (buffer[0] == VISION_RX_HEADER && buffer[5] == VISION_RX_TAIL) //帧头帧尾判断
+    {
+        memcpy(&vision_pos_x, buffer + 1, 4);
     }
 }

@@ -206,8 +206,8 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[4] = R2.WeaponHead.briter_x.Get_Now_Angle();
         tempFloat[5] = R2.WeaponHead.briter_z.Get_Now_Angle();
         tempFloat[6] = R2.WeaponHead.motor_2006_z.PID_Briter.Get_Out();
-        tempFloat[7] = R2.SliderArm.CubicPlanner_clamp.Get_Out_Pos();
-        tempFloat[8] = R2.SliderArm.motor_2006_clamp.Get_Now_Current();
+        tempFloat[7] = flag_pick_begin;
+        tempFloat[8] = flag_assemble_over;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -228,8 +228,8 @@ void Vofa_Control_Task(void* argument)
     while (1)
     {
         R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
-        flag_pick_begin = VofaData[17];
-        flag_assemble_over = VofaData[18];
+        // flag_pick_begin = VofaData[17];
+        // flag_assemble_over = VofaData[18];
         if (VofaData[16])
         {
             R2.WeaponHead.briter_x.Set_Angle_Zero();
