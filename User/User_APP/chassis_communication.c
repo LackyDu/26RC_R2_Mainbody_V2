@@ -6,7 +6,14 @@ typedef struct
     uint8_t cnt;
 } UART10_Frame_t;
 
+typedef struct
+{
+    uint8_t buf[6];
+    uint8_t cnt;
+} UART7_Frame_t;
+
 static UART10_Frame_t uart10_frame = {0};
+static UART7_Frame_t uart7_frame = {0};
 
 // 底盘解包处理
 void Vision_UART10_Parse(uint8_t* data, uint16_t len)
@@ -41,6 +48,39 @@ void Vision_UART10_Parse(uint8_t* data, uint16_t len)
     }
 }
 
+// 视觉解包处理
+void Vision_UART7_Parse(uint8_t* data, uint16_t len)
+{
+    for (uint16_t i = 0; i < len; i++)
+    {
+        uint8_t byte = data[i];
+
+        if (uart7_frame.cnt == 0)
+        {
+            if (byte == VISION_RX_HEADER)
+            {
+                uart7_frame.buf[0] = byte;
+                uart7_frame.cnt = 1;
+            }
+            continue;
+        }
+
+        uart7_frame.buf[uart7_frame.cnt++] = byte;
+
+        if (uart7_frame.cnt == 6)
+        {
+            if (uart7_frame.buf[5] == VISION_RX_TAIL)
+            {
+                get_vision_data(uart7_frame.buf, 6);
+            }
+            uart7_frame.cnt = 0;
+        }
+
+        if (uart7_frame.cnt > 6)
+            uart7_frame.cnt = 0;
+    }
+}
+
 void get_chassis_data(uint8_t* buffer, uint8_t length)
 {
     if (length != 3) return; // 底盘数据帧固定长度为 3
@@ -52,6 +92,10 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         }
         if (buffer[1] == 0x02)
         {
+            flag_assemble_begin = 1;
+        }
+        if (buffer[1] == 0x03)
+        {
             flag_assemble_over = 1;
         }
     }
@@ -62,6 +106,7 @@ void get_vision_data(uint8_t* buffer, uint8_t length)
     if (length != 6) return; // 视觉数据帧固定长度为 6
     if (buffer[0] == VISION_RX_HEADER && buffer[5] == VISION_RX_TAIL) //帧头帧尾判断
     {
+        flag_vision_receive = 1;
         memcpy(&vision_pos_x, buffer + 1, 4);
     }
 }

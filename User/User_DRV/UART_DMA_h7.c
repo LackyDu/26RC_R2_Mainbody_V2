@@ -34,7 +34,6 @@
 #include "string.h"
 #include "vofa.h"
 #include "tsk_config_and_callback.h"
-#include "vision_uart.h"
 #include "chassis_communication.h"
 #include <stdio.h>
 #include "core_cm7.h"   // 提供 SCB_InvalidateDCache_by_Addr 函数
@@ -68,7 +67,6 @@ static void UART9_Receive_Serve(uint8_t* buffer, uint8_t length);
 static void UART10_Receive_Serve(uint8_t* buffer, uint8_t length);
 
 
-static uint16_t uart2_last_pos = 0;
 static uint16_t uart7_last_pos = 0;
 static uint16_t uart10_last_pos = 0;
 
@@ -125,37 +123,8 @@ void UART_DMA_Receive_IT(UART_HandleTypeDef* usart, DMA_HandleTypeDef* DMA, uint
 {
     if (__HAL_UART_GET_FLAG(usart, UART_FLAG_IDLE))
     {
-        /* ==================== UART2：环形DMA ==================== */
-        if (usart == &huart2)
-        {
-            /* 先读NDTR（锁定当前位置） */
-            uint16_t curr_pos = buffer_receive_length_2 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
-
-            /* 再清IDLE（顺序非常关键） */
-            __HAL_UART_CLEAR_IDLEFLAG(usart);
-
-            uint16_t data_len;
-
-            if (curr_pos >= uart2_last_pos)
-            {
-                data_len = curr_pos - uart2_last_pos;
-                Vision_UART2_Parse(&buffer_receive_2[uart2_last_pos], data_len);
-            }
-            else
-            {
-                /* 环形回绕 */
-                data_len = buffer_receive_length_2 - uart2_last_pos;
-                Vision_UART2_Parse(&buffer_receive_2[uart2_last_pos], data_len);
-
-                if (curr_pos > 0)
-                {
-                    Vision_UART2_Parse(&buffer_receive_2[0], curr_pos);
-                }
-            }
-
-            uart2_last_pos = curr_pos;
-        }
-        else if (usart == &huart7)
+        /* ==================== 环形DMA ==================== */
+        if (usart == &huart7)
         {
             uint16_t curr_pos = buffer_receive_length_7 - __HAL_DMA_GET_COUNTER(usart->hdmarx);
             __HAL_UART_CLEAR_IDLEFLAG(usart);
