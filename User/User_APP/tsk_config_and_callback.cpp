@@ -86,9 +86,20 @@ void Device_FDCAN2_Callback(Struct_FDCAN_Rx_Buffer* FDCAN_RxMessage)
     {
         switch (FDCAN_RxMessage->Header.Identifier)
         {
+        case (0x01):
+            {
+                R2.SliderArm.motor_4310.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
+                break;
+            }
+        case (0x02):
+            {
+                R2.SliderArm.motor_8006.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
+                break;
+            }
         case(0x04):
             {
                 R2.WeaponHead.motor_dm.FDCAN_RxCpltCallback(FDCAN_RxMessage->Data);
+                break;
             }
         default:
             break;
@@ -205,7 +216,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[3] = R2.WeaponHead.motor_2006_x.PID_Briter.Target;
         tempFloat[4] = R2.WeaponHead.briter_x.Get_Now_Angle();
         tempFloat[5] = R2.WeaponHead.briter_z.Get_Now_Angle();
-        tempFloat[6] = flag_pick_begin;
+        tempFloat[6] = R2.SliderArm.motor_4310.Get_Now_Angle();
         tempFloat[7] = flag_assemble_begin;
         tempFloat[8] = flag_assemble_over;
 
@@ -228,13 +239,13 @@ void Vofa_Control_Task(void* argument)
     while (1)
     {
         R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
-        // flag_assemble_begin = VofaData[17];
-        // flag_assemble_over = VofaData[18];
-        if (VofaData[16])
-        {
-            R2.WeaponHead.briter_x.Set_Angle_Zero();
-            R2.WeaponHead.briter_z.Set_Angle_Zero();
-        }
+        R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 14.0f);
+
+        // if (VofaData[16])
+        // {
+        //     R2.WeaponHead.briter_x.Set_Angle_Zero();
+        //     R2.WeaponHead.briter_z.Set_Angle_Zero();
+        // }
         vTaskDelay(100);
     }
 }
