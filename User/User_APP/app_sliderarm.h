@@ -4,20 +4,34 @@
 #include "dvc_motor_dm_h7.h"
 #include "dvc_motor_dji_h7.h"
 #include "alg_CubicPlanner.h"
+#include "cmsis_os.h"
+
+#define Arm_Catch CubicPlanner_clamp.Set_Target_v(3.0f, 0.0f, 12.0f)
+#define Arm_Release CubicPlanner_clamp.Set_Target_v(0.0f, 0.0f, 12.0f)
+#define If_Received  motor_2006_clamp.Get_Now_Current() > 4.0f ? true : false
 
 class Class_SliderArm
 {
 public:
     Class_Motor_DJI_C610 motor_2006_clamp;
     Class_Motor_DM_Normal motor_4310;
-    Class_Motor_DM_Normal motor_8006;
+    Class_Motor_DM_Normal motor_8009;
     Class_CubicPlanner CubicPlanner_clamp;
     Class_CubicPlanner CubicPlanner_4310;
-    Class_CubicPlanner CubicPlanner_8006;
+    Class_CubicPlanner CubicPlanner_8009;
 
+    void TIM_Task_PeriodElapsedCallback();
+    void Arm_Catch_DEG200();
+    void Arm_Catch_0();
+    void Arm_Catch_200();
+    void Arm_Catch_400();
+    void Arm_Receive_KFS();
     void Init();
     void TIM_1ms_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
+
+private:
+    uint8_t KFS_Count = 0;
 };
 
 #endif

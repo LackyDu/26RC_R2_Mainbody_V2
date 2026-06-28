@@ -35,7 +35,8 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     // 给底盘发送取头完成信号
     uint8_t buffer1[3] = {CHASSIS_TX_HEADER, 0x01,CHASSIS_TX_TAIL};
     HAL_UART_Transmit(&huart10, buffer1, 3, 0xff);
-    // 移动到对接高度
+    // 移动到对接位置
+    CubicPlanner_x.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_X, 0.0f, 0.5f);
     CubicPlanner_z.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_Z, 0.0f, 0.5f);
     // 等待重抓或对接完成
     while (1)
@@ -73,7 +74,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
             vTaskDelay(500);
             uint8_t buffer3[3] = {CHASSIS_TX_HEADER, 0x03,CHASSIS_TX_TAIL};
             HAL_UART_Transmit(&huart10, buffer3, 3, 0xff);
-            vTaskDelay(500);
+            vTaskDelay(5000);
             break;
         }
         vTaskDelay(10);
