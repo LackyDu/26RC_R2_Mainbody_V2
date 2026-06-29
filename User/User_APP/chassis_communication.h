@@ -18,6 +18,8 @@
 #define VISION_RX_HEADER 0x69
 #define VISION_RX_TAIL   0x96
 
+extern uint8_t ddd;
+
 // 标志位
 extern uint8_t flag_pick_begin; // 开始抓取
 extern uint8_t flag_assemble_begin; // 对接完成
