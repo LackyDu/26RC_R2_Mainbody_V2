@@ -10,6 +10,8 @@
 #define Arm_Release CubicPlanner_clamp.Set_Target_v(0.0f, 0.0f, 12.0f)
 #define If_Received  motor_2006_clamp.Get_Now_Current() > 4.0f ? true : false
 
+extern uint8_t flag_arm_state;
+
 class Class_SliderArm
 {
 public:
@@ -21,6 +23,7 @@ public:
     Class_CubicPlanner CubicPlanner_8009;
 
     void TIM_Task_PeriodElapsedCallback();
+    void Arm_Ready();
     void Arm_Catch_DEG200();
     void Arm_Catch_0();
     void Arm_Catch_200();

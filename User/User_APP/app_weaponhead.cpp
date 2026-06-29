@@ -18,7 +18,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     Gripper_Release;
     CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
     CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
-    CubicPlanner_dm.Set_Target_v(GRIPPER_READY_ANGLE_DM, 0.0f, 10.0f);
+    CubicPlanner_dm.Set_Target_v(GRIPPER_READY_ANGLE_DM, 0.0f, 5.0f);
     // 等待抓取指令
     while (!(flag_pick_begin && Math_Abs(briter_x.Get_Now_Angle() - GRIPPER_READY_ANGLE_X) < 5.0f && Math_Abs(briter_z.Get_Now_Angle() - GRIPPER_READY_ANGLE_Z) < 5.0f && Math_Abs(motor_dm.Get_Now_Angle() - GRIPPER_READY_ANGLE_DM) < 0.5f))
     {
@@ -109,7 +109,7 @@ void Class_WeaponHead::Init()
 
     // 上电保存零点
     motor_dm.FDCAN_Send_Enter();
-    HAL_Delay(500);
+    HAL_Delay(200);
     CubicPlanner_x.CubicPlanner_Reset(briter_x.Get_Now_Angle());
     CubicPlanner_z.CubicPlanner_Reset(briter_z.Get_Now_Angle());
     CubicPlanner_dm.CubicPlanner_Reset(motor_dm.Get_Now_Angle());
@@ -146,4 +146,5 @@ void Class_WeaponHead::TIM_1ms_PeriodElapsedCallback()
 
     // 达妙计算回调
     motor_dm.TIM_Send_PeriodElapsedCallback();
+    vTaskDelay(1);
 }

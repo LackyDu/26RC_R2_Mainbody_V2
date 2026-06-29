@@ -98,7 +98,7 @@ const osThreadAttr_t Start_Buzzer_Task_attributes = {
 };
 /* Definitions for Start_PID_Calculate_Task */
 osThreadId_t Start_PID_Calculate_TaskHandle;
-uint32_t Start_PID_Calculate_TaskBuffer[ 2048 ];
+uint32_t Start_PID_Calculate_TaskBuffer[ 4096 ];
 osStaticThreadDef_t Start_PID_Calculate_TaskControlBlock;
 const osThreadAttr_t Start_PID_Calculate_Task_attributes = {
   .name = "Start_PID_Calculate_Task",
@@ -110,7 +110,7 @@ const osThreadAttr_t Start_PID_Calculate_Task_attributes = {
 };
 /* Definitions for Start_Planner_Calculate_Task */
 osThreadId_t Start_Planner_Calculate_TaskHandle;
-uint32_t Start_Slope_Calculate_TaskBuffer[ 2048 ];
+uint32_t Start_Slope_Calculate_TaskBuffer[ 4096 ];
 osStaticThreadDef_t Start_Slope_Calculate_TaskControlBlock;
 const osThreadAttr_t Start_Planner_Calculate_Task_attributes = {
   .name = "Start_Planner_Calculate_Task",
@@ -134,7 +134,7 @@ const osThreadAttr_t Start_Vofa_Control_Task_attributes = {
 };
 /* Definitions for Start_Get_Weapon_Head_FSM_Task */
 osThreadId_t Start_Get_Weapon_Head_FSM_TaskHandle;
-uint32_t Start_Get_Weapon_Head_FSM_TaskBuffer[ 8192 ];
+uint32_t Start_Get_Weapon_Head_FSM_TaskBuffer[ 2048 ];
 osStaticThreadDef_t Start_Get_Weapon_Head_FSM_TaskControlBlock;
 const osThreadAttr_t Start_Get_Weapon_Head_FSM_Task_attributes = {
   .name = "Start_Get_Weapon_Head_FSM_Task",
@@ -143,6 +143,18 @@ const osThreadAttr_t Start_Get_Weapon_Head_FSM_Task_attributes = {
   .stack_mem = &Start_Get_Weapon_Head_FSM_TaskBuffer[0],
   .stack_size = sizeof(Start_Get_Weapon_Head_FSM_TaskBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal7,
+};
+/* Definitions for Start_SliderArm_Task */
+osThreadId_t Start_SliderArm_TaskHandle;
+uint32_t Start_SliderArm_TaskBuffer[ 4096 ];
+osStaticThreadDef_t Start_SliderArm_TaskControlBlock;
+const osThreadAttr_t Start_SliderArm_Task_attributes = {
+  .name = "Start_SliderArm_Task",
+  .cb_mem = &Start_SliderArm_TaskControlBlock,
+  .cb_size = sizeof(Start_SliderArm_TaskControlBlock),
+  .stack_mem = &Start_SliderArm_TaskBuffer[0],
+  .stack_size = sizeof(Start_SliderArm_TaskBuffer),
+  .priority = (osPriority_t) osPriorityLow,
 };
 
 /* Private function prototypes -----------------------------------------------*/
@@ -158,6 +170,7 @@ extern void PID_Calculate_Task(void *argument);
 extern void Planner_Calculate_Task(void *argument);
 extern void Vofa_Control_Task(void *argument);
 extern void Get_Weapon_Head_FSM_Task(void *argument);
+void SliderArm_Task(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -213,6 +226,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of Start_Get_Weapon_Head_FSM_Task */
   Start_Get_Weapon_Head_FSM_TaskHandle = osThreadNew(Get_Weapon_Head_FSM_Task, NULL, &Start_Get_Weapon_Head_FSM_Task_attributes);
 
+  /* creation of Start_SliderArm_Task */
+  Start_SliderArm_TaskHandle = osThreadNew(SliderArm_Task, NULL, &Start_SliderArm_Task_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -241,6 +257,24 @@ __weak void INS_Task(void *argument)
     osDelay(1);
   }
   /* USER CODE END INS_Task */
+}
+
+/* USER CODE BEGIN Header_SliderArm_Task */
+/**
+* @brief Function implementing the Start_SliderArm_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_SliderArm_Task */
+__weak void SliderArm_Task(void *argument)
+{
+  /* USER CODE BEGIN SliderArm_Task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END SliderArm_Task */
 }
 
 /* Private application code --------------------------------------------------*/

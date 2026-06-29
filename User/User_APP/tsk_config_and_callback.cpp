@@ -13,7 +13,7 @@
 #include "drv_fdcan_h7.h"
 #include "Robot.h"
 #include "app_weaponhead.h"
-
+#include "app_sliderarm.h"
 // .C file:
 extern "C" {
 // 使用 C 语言链接方式
@@ -210,8 +210,8 @@ void Vofa_Transmit_Task(void* argument)
     TickType_t xLastWakeTime = xTaskGetTickCount();
     for (;;)
     {
-        tempFloat[0] = R2.WeaponHead.CubicPlanner_x.Get_Out_Pos();
-        tempFloat[1] = R2.WeaponHead.CubicPlanner_z.Get_Out_Pos();
+        tempFloat[0] = R2.SliderArm.CubicPlanner_8009.Get_Out_Pos();
+        tempFloat[1] = R2.SliderArm.motor_8009.Get_Now_Angle();
         tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
         tempFloat[3] = R2.WeaponHead.briter_x.Get_Now_Angle();
         tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
@@ -239,8 +239,8 @@ void Vofa_Control_Task(void* argument)
     while (1)
     {
         // R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
-        // R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 14.0f);
-
+        // R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 12.0f);
+         flag_arm_state = Vofa_Slider3;
         // if (VofaData[16])
         // {
         //     R2.WeaponHead.briter_x.Set_Angle_Zero();
@@ -258,6 +258,18 @@ void Get_Weapon_Head_FSM_Task(void* argument)
     while (1)
     {
         R2.WeaponHead.TIM_Task_PeriodElapsedCallback();
+        vTaskDelay(5);
+    }
+}
+
+/**
+ * 滑轨臂 200Hz
+ */
+void SliderArm_Task(void* argument)
+{
+    while (1)
+    {
+        R2.SliderArm.TIM_Task_PeriodElapsedCallback();
         vTaskDelay(5);
     }
 }
