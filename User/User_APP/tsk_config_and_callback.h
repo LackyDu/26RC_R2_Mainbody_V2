@@ -33,10 +33,11 @@ extern "C" {
     void Alive_Detect_Task(void *argument);
     void Vofa_Transmit_Task(void *argument);
     void Buzzer_Task(void *argument);
-    void PID_Calculate_Task(void *argument);
+    void PID_DJ_Calculate_Task(void *argument);
+    void PID_DM_Calculate_Task(void *argument);
     void Planner_Calculate_Task(void *argument);
     void Vofa_Control_Task(void *argument);
-    void Get_Weapon_Head_FSM_Task(void *argument);
+    void Get_WeaponHead_Task(void *argument);
     void SliderArm_Task(void* argument);
     /*________________任务函数_______________*/
 

@@ -7,6 +7,10 @@ uint8_t flag_arm_state = 0; // 抓取动作状态
 //========================================================================
 void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
 {
+    while (!flag_sliderarm_start)
+    {
+        vTaskDelay(10);
+    }
     Arm_Ready();
     while (!flag_arm_state)
     {
@@ -16,66 +20,73 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
     {
     case 1:
         {
+            flag_arm_state = 0;
             Arm_Catch_DEG200();
+            Arm_Receive_KFS();
             break;
         }
     case 2:
         {
+            flag_arm_state = 0;
             Arm_Catch_0();
+            Arm_Receive_KFS();
             break;
         }
     case 3:
         {
+            flag_arm_state = 0;
             Arm_Catch_200();
+            Arm_Receive_KFS();
             break;
         }
     case 4:
         {
+            flag_arm_state = 0;
             Arm_Catch_400();
+            Arm_Receive_KFS();
             break;
         }
     }
-    Arm_Receive_KFS();
 }
 
 void Class_SliderArm::Arm_Ready()
 {
     CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(0.0f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.0f);
     vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Catch_DEG200()
 {
-    CubicPlanner_8009.Set_Target_t(2.0f, 0.0f, 2.0f);
-    CubicPlanner_4310.Set_Target_t(-32.0f, 0.0f, 2.0f);
-    vTaskDelay(2000);
+    CubicPlanner_8009.Set_Target_t(2.0f, 0.0f, 1.0f);
+    CubicPlanner_4310.Set_Target_t(5.85f, 0.0f, 1.0f);
+    vTaskDelay(1000);
     Arm_Catch;
     vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Catch_0()
 {
-    CubicPlanner_8009.Set_Target_t(1.5f, 0.0f, 2.0f);
-    CubicPlanner_4310.Set_Target_t(-34.0f, 0.0f, 2.0f);
-    vTaskDelay(2000);
+    CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 1.0f);
+    CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 1.0f);
+    vTaskDelay(1000);
     Arm_Catch;
     vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Catch_200()
 {
-    CubicPlanner_8009.Set_Target_t(1.0f, 0.0f, 2.0f);
-    CubicPlanner_4310.Set_Target_t(-36.0f, 0.0f, 2.0f);
-    vTaskDelay(2000);
+    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 1.0f);
+    CubicPlanner_4310.Set_Target_t(4.5f, 0.0f, 1.0f);
+    vTaskDelay(1000);
     Arm_Catch;
     vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Catch_400()
 {
-    CubicPlanner_8009.Set_Target_t(0.5f, 0.0f, 2.0f);
-    CubicPlanner_4310.Set_Target_t(-36.0f, 0.0f, 2.0f);
+    CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 1.0f);
+    CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 1.0f);
     vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
@@ -85,24 +96,26 @@ void Class_SliderArm::Arm_Receive_KFS()
 {
     CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
     vTaskDelay(1000);
-    if (KFS_Count == 2)
+    if (KFS_Count >= 2)
     {
-        CubicPlanner_4310.Set_Target_t(-34.0f, 0.0f, 0.5f);
         return;
     }
     else if (KFS_Count == 0)
     {
-        CubicPlanner_4310.Set_Target_t(0.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(-10.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(18.0f, 0.0f, 2.0f);
     }
+    vTaskDelay(2000);
 
-    if (If_Received)
+    //if (If_Received)
     {
         KFS_Count++;
     }
+    Arm_Release;
+    vTaskDelay(1000);
 }
 
 //========================================================================
@@ -121,10 +134,10 @@ void Class_SliderArm::Init()
     // 达妙4310 8009初始化
     motor_4310.Init(&hfdcan2, 0x01, 0x11, Motor_DM_Control_Method_NORMAL_MIT, 40.0f, 30.0f, 10.0f, 10.261194f);
     motor_8009.Init(&hfdcan2, 0x02, 0x12, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 45.0f, 54.0f, 41.044777);
-    motor_4310.Set_K_P(20.0f);
-    motor_4310.Set_K_D(1.0f);
-    motor_8009.Set_K_P(100.0f);
-    motor_8009.Set_K_D(40.0f);
+    motor_4310.Set_K_P(40.0f);
+    motor_4310.Set_K_D(1.5f);
+    motor_8009.Set_K_P(300.0f);
+    motor_8009.Set_K_D(100.0f);
 
     // 上电保存零点
     motor_4310.FDCAN_Send_Enter();
@@ -157,8 +170,4 @@ void Class_SliderArm::TIM_5ms_PeriodElapsedCallback()
 void Class_SliderArm::TIM_1ms_PeriodElapsedCallback()
 {
     motor_2006_clamp.TIM_Calculate_PeriodElapsedCallback();
-    motor_4310.TIM_Send_PeriodElapsedCallback();
-    vTaskDelay(1);
-    motor_8009.TIM_Send_PeriodElapsedCallback();
-    vTaskDelay(1);
 }

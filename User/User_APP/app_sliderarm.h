@@ -11,6 +11,7 @@
 #define If_Received  motor_2006_clamp.Get_Now_Current() > 4.0f ? true : false
 
 extern uint8_t flag_arm_state;
+extern uint8_t flag_sliderarm_start;
 
 class Class_SliderArm
 {
@@ -33,7 +34,7 @@ public:
     void TIM_1ms_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
 
-private:
+//private:
     uint8_t KFS_Count = 0;
 };
 

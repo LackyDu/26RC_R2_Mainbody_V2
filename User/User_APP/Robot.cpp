@@ -6,6 +6,10 @@
 /* Includes ------------------------------------------------------------------*/
 #include "Robot.h"
 
+// 启动标志位
+uint8_t flag_weaponhead_start = 1;
+uint8_t flag_sliderarm_start = 1;
+
 /**
  * @brief 控制交互端初始化
  */
@@ -16,6 +20,18 @@ void Class_Robot::Init()
 
     // 滑轨臂初始化
     SliderArm.Init();
+}
+
+void Class_Robot::WeapponHead_SliderArm_Init_Pos()
+{
+    // 滑轨臂初始化
+    SliderArm.CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.0f);
+    SliderArm.CubicPlanner_8009.Set_Target_t(-0.85f, 0.0f, 1.0f);
+
+    // 取头初始化
+    WeaponHead.CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 1.0f);
+    WeaponHead.CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 1.0f);
+    WeaponHead.CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 1.0f);
 }
 
 /**

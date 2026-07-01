@@ -14,6 +14,7 @@
 #include "Robot.h"
 #include "app_weaponhead.h"
 #include "app_sliderarm.h"
+
 // .C file:
 extern "C" {
 // 使用 C 语言链接方式
@@ -176,7 +177,9 @@ void Task_Init()
     // 机器人战车!初始化
     R2.Init();
 
-    HAL_Delay(500);
+    // 初始化上电位置
+    R2.WeapponHead_SliderArm_Init_Pos();
+
     init_finished = true;
     init_flag = true;
     music_flag = true;
@@ -210,7 +213,7 @@ void Vofa_Transmit_Task(void* argument)
     TickType_t xLastWakeTime = xTaskGetTickCount();
     for (;;)
     {
-        tempFloat[0] = R2.SliderArm.CubicPlanner_8009.Get_Out_Pos();
+        tempFloat[0] = R2.SliderArm.motor_4310.Get_Now_Angle();
         tempFloat[1] = R2.SliderArm.motor_8009.Get_Now_Angle();
         tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
         tempFloat[3] = R2.WeaponHead.briter_x.Get_Now_Angle();
@@ -240,7 +243,7 @@ void Vofa_Control_Task(void* argument)
     {
         // R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
         // R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 12.0f);
-         flag_arm_state = Vofa_Slider3;
+        flag_arm_state = Vofa_Slider3;
         // if (VofaData[16])
         // {
         //     R2.WeaponHead.briter_x.Set_Angle_Zero();
@@ -253,12 +256,13 @@ void Vofa_Control_Task(void* argument)
 /**
  * @取头逻辑 200Hz
  */
-void Get_Weapon_Head_FSM_Task(void* argument)
+void Get_WeaponHead_Task(void* argument)
 {
+    TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)
     {
         R2.WeaponHead.TIM_Task_PeriodElapsedCallback();
-        vTaskDelay(5);
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }
 }
 
@@ -315,9 +319,9 @@ void Planner_Calculate_Task(void* argument)
 }
 
 /**
- * @brief PID计算及CAN发送任务,1000Hz
+ * @brief 大疆PID计算及CAN发送任务,1000Hz
  */
-void PID_Calculate_Task(void* argument)
+void PID_DJ_Calculate_Task(void* argument)
 {
     TickType_t xLastWakeTime = xTaskGetTickCount();
     for (;;)
@@ -326,6 +330,22 @@ void PID_Calculate_Task(void* argument)
         R2.SliderArm.TIM_1ms_PeriodElapsedCallback();
         TIM_1ms_FDCAN_PeriodElapsedCallback();
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(1));
+    }
+}
+
+/**
+ * @brief 达妙CAN发送任务
+ */
+void PID_DM_Calculate_Task(void* argument)
+{
+    while (1)
+    {
+        R2.WeaponHead.motor_dm.TIM_Send_PeriodElapsedCallback();
+        vTaskDelay(1);
+        R2.SliderArm.motor_4310.TIM_Send_PeriodElapsedCallback();
+        vTaskDelay(1);
+        R2.SliderArm.motor_8009.TIM_Send_PeriodElapsedCallback();
+        vTaskDelay(1);
     }
 }
 

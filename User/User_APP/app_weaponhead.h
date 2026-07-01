@@ -12,13 +12,15 @@
 #define Gripper_Catch HAL_GPIO_WritePin(GPIOE, GPIO_PIN_13, GPIO_PIN_RESET);
 #define Gripper_Release HAL_GPIO_WritePin(GPIOE, GPIO_PIN_13, GPIO_PIN_SET);
 #define GRIPPER_READY_ANGLE_X 50.0f
-#define GRIPPER_READY_ANGLE_Z 35.0f
+#define GRIPPER_READY_ANGLE_Z 32.0f
 #define GRIPPER_READY_ANGLE_DM -1.5f
 #define GRIPPER_CATCH_ANGLE_DM -1.61f
 #define GRIPPER_ASSEMBLE_ANGLE_X 35.0f
 #define GRIPPER_ASSEMBLE_ANGLE_Z 3.0f
 #define GRIPPER_ASSEMBLE_ANGLE_DM -0.02f
 #define DIS_TO_RAG (2 * PI / 4.0f)
+
+extern uint8_t flag_weaponhead_start;
 
 class Class_WeaponHead
 {

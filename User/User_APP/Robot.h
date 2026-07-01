@@ -48,6 +48,8 @@ public:
 
     void Init();
 
+    void WeapponHead_SliderArm_Init_Pos();
+
     void Task_100ms_Alive_PeriodElapsedCallback();
 
 protected:
