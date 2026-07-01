@@ -46,6 +46,13 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
             Arm_Receive_KFS();
             break;
         }
+    case 5:
+        {
+            flag_arm_state = 0;
+            Arm_Get_Received();
+            Arm_Put_200();
+            break;
+        }
     }
 }
 
@@ -110,11 +117,46 @@ void Class_SliderArm::Arm_Receive_KFS()
     }
     vTaskDelay(2000);
 
-    //if (If_Received)
+    if (If_Received)
     {
         KFS_Count++;
     }
     Arm_Release;
+    vTaskDelay(1000);
+}
+
+void Class_SliderArm::Arm_Put_200()
+{
+    // 归位准备加速
+    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 3.0f);
+    CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 3.0f);
+    vTaskDelay(3500);
+    // 加速冲击
+    CubicPlanner_4310.Set_Target_t(15.0f, -23.0f, 1.2f);
+    vTaskDelay(1200);
+    // 松开夹爪
+    Arm_Release;
+    // 减速停下
+    CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
+    vTaskDelay(2000);
+}
+
+void Class_SliderArm::Arm_Get_Received()
+{
+    if (KFS_Count == 3 || KFS_Count == 0)
+    {
+        return;
+    }
+    else if (KFS_Count == 1)
+    {
+        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
+    }
+    else if (KFS_Count == 2)
+    {
+        CubicPlanner_4310.Set_Target_t(18.0f, 0.0f, 2.0f);
+    }
+    vTaskDelay(2000);
+    Arm_Catch;
     vTaskDelay(1000);
 }
 
@@ -134,7 +176,7 @@ void Class_SliderArm::Init()
     // 达妙4310 8009初始化
     motor_4310.Init(&hfdcan2, 0x01, 0x11, Motor_DM_Control_Method_NORMAL_MIT, 40.0f, 30.0f, 10.0f, 10.261194f);
     motor_8009.Init(&hfdcan2, 0x02, 0x12, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 45.0f, 54.0f, 41.044777);
-    motor_4310.Set_K_P(40.0f);
+    motor_4310.Set_K_P(70.0f);
     motor_4310.Set_K_D(1.5f);
     motor_8009.Set_K_P(300.0f);
     motor_8009.Set_K_D(100.0f);
@@ -160,6 +202,7 @@ void Class_SliderArm::TIM_5ms_PeriodElapsedCallback()
     motor_2006_clamp.Set_Target_Angle(CubicPlanner_clamp.Get_Out_Pos());
     motor_4310.Set_Control_Angle(CubicPlanner_4310.Get_Out_Pos());
     motor_4310.Set_Control_Omega(CubicPlanner_4310.Get_Out_Vel());
+    // motor_4310.Set_Control_Torque(CubicPlanner_4310.Get_Out_Acc());
     motor_8009.Set_Control_Angle(CubicPlanner_8009.Get_Out_Pos());
     motor_8009.Set_Control_Omega(CubicPlanner_8009.Get_Out_Vel());
 }

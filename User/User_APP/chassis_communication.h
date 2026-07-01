@@ -25,6 +25,7 @@ extern uint8_t flag_pick_begin; // 开始抓取
 extern uint8_t flag_assemble_begin; // 对接完成
 extern uint8_t flag_assemble_over; // 对接完成
 extern uint8_t flag_vision_receive; // 收到视觉坐标数据
+extern uint8_t flag_arm_state;
 // 视觉坐标
 extern float vision_pos_x;
 

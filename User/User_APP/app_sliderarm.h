@@ -30,6 +30,8 @@ public:
     void Arm_Catch_200();
     void Arm_Catch_400();
     void Arm_Receive_KFS();
+    void Arm_Get_Received();
+    void Arm_Put_200();
     void Init();
     void TIM_1ms_PeriodElapsedCallback();
     void TIM_5ms_PeriodElapsedCallback();
