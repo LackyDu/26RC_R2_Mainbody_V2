@@ -11,7 +11,10 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
     {
         vTaskDelay(10);
     }
-    Arm_Ready();
+    if (KFS_Count <= 3)
+    {
+        Arm_Ready();
+    }
     while (!flag_arm_state)
     {
         vTaskDelay(10);
@@ -60,6 +63,7 @@ void Class_SliderArm::Arm_Ready()
 {
     CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
     CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.0f);
+    Arm_Ready_Catch;
     vTaskDelay(1000);
 }
 
@@ -101,21 +105,22 @@ void Class_SliderArm::Arm_Catch_400()
 
 void Class_SliderArm::Arm_Receive_KFS()
 {
-    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.5f);
+    vTaskDelay(1500);
     if (KFS_Count >= 2)
     {
         return;
     }
     else if (KFS_Count == 0)
     {
-        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.5f);
+        vTaskDelay(2500);
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(18.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(21.0f, 0.0f, 1.0f);
+        vTaskDelay(1000);
     }
-    vTaskDelay(2000);
 
     if (If_Received)
     {
@@ -127,35 +132,47 @@ void Class_SliderArm::Arm_Receive_KFS()
 
 void Class_SliderArm::Arm_Put_200()
 {
-    // 归位准备加速
-    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 3.0f);
-    CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 3.0f);
-    vTaskDelay(3500);
-    // 加速冲击
-    CubicPlanner_4310.Set_Target_t(15.0f, -23.0f, 1.2f);
-    vTaskDelay(1200);
-    // 松开夹爪
+    // // 归位准备加速
+    // CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 3.0f);
+    // CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 3.0f);
+    // vTaskDelay(3500);
+    // // 加速冲击
+    // CubicPlanner_4310.Set_Target_t(15.0f, -23.0f, 1.2f);
+    // vTaskDelay(1200);
+    // // 松开夹爪
+    // Arm_Release;
+    // // 减速停下
+    // CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
+    // vTaskDelay(2000);
+
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.5f);
+    vTaskDelay(1500);
+    CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+    vTaskDelay(800);
+    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 0.5f);
+    vTaskDelay(500);
+    CubicPlanner_8009.Set_Target_t(0.3f, 0.0f, 0.5f);
+    vTaskDelay(500);
     Arm_Release;
-    // 减速停下
-    CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
-    vTaskDelay(2000);
+    vTaskDelay(1500);
 }
 
 void Class_SliderArm::Arm_Get_Received()
 {
-    if (KFS_Count == 3 || KFS_Count == 0)
+    if (KFS_Count == 0)
     {
         return;
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.5f);
+        vTaskDelay(2500);
     }
     else if (KFS_Count == 2)
     {
-        CubicPlanner_4310.Set_Target_t(18.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(21.0f, 0.0f, 1.0f);
+        vTaskDelay(1000);
     }
-    vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
 }
@@ -169,7 +186,7 @@ void Class_SliderArm::Arm_Get_Received()
 void Class_SliderArm::Init()
 {
     // 大疆2006初始化
-    motor_2006_clamp.Init(&hfdcan1, Motor_DJI_ID_0x203, Motor_DJI_Control_Method_ANGLE, 36.0f, 4.4f);
+    motor_2006_clamp.Init(&hfdcan1, Motor_DJI_ID_0x203, Motor_DJI_Control_Method_ANGLE, 36.0f, 4.5f);
     motor_2006_clamp.PID_Omega.Init(5.0f, 0.05f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
     motor_2006_clamp.PID_Angle.Init(9.0f, 0.0f, 0.000f, 0.0f, 10.0f * PI, 10.0f * PI, 0.001f, 0.01f);
 

@@ -52,28 +52,28 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
         if (flag_assemble_begin)
         {
             flag_assemble_begin = 0;
-            // // 向视觉发送坐标请求
-            // uint8_t buffer[3] = {VISION_TX_HEADER, 0x01,VISION_TX_TAIL};
-            // HAL_UART_Transmit(&huart7, buffer, 3, 0xff);
-            // // 等待视觉坐标
-            // while (!flag_vision_receive)
-            // {
-            //     vTaskDelay(10);
-            // }
-            // // 根据视觉坐标调整横向
-            // float target_pos_x = vision_pos_x * DIS_TO_RAG + briter_x.Get_Now_Angle();
-            // Math_Constrain(&target_pos_x, 10.0f, 50.0f);
-            // CubicPlanner_x.Set_Target_t(target_pos_x, 0.0f, 0.5f);
-            // vTaskDelay(600);
-            // // 给底盘发送开始对接信号
-            // uint8_t buffer2[3] = {CHASSIS_TX_HEADER, 0x02,CHASSIS_TX_TAIL};
-            // HAL_UART_Transmit(&huart10, buffer2, 3, 0xff);
-            // // 等待对接完成
-            // while (!flag_assemble_over)
-            // {
-            //     vTaskDelay(10);
-            // }
-            // flag_assemble_over = 0;
+            // 向视觉发送坐标请求
+            uint8_t buffer[3] = {VISION_TX_HEADER, 0x01,VISION_TX_TAIL};
+            HAL_UART_Transmit(&huart7, buffer, 3, 0xff);
+            // 等待视觉坐标
+            while (!flag_vision_receive)
+            {
+                vTaskDelay(10);
+            }
+            // 根据视觉坐标调整横向
+            float target_pos_x = vision_pos_x * DIS_TO_RAG + briter_x.Get_Now_Angle();
+            Math_Constrain(&target_pos_x, 10.0f, 50.0f);
+            CubicPlanner_x.Set_Target_t(target_pos_x, 0.0f, 0.5f);
+            vTaskDelay(600);
+            // 给底盘发送开始对接信号
+            uint8_t buffer2[3] = {CHASSIS_TX_HEADER, 0x02,CHASSIS_TX_TAIL};
+            HAL_UART_Transmit(&huart10, buffer2, 3, 0xff);
+            // 等待对接完成
+            while (!flag_assemble_over)
+            {
+                vTaskDelay(10);
+            }
+            flag_assemble_over = 0;
             Gripper_Release;
             vTaskDelay(500);
             uint8_t buffer3[3] = {CHASSIS_TX_HEADER, 0x03,CHASSIS_TX_TAIL};

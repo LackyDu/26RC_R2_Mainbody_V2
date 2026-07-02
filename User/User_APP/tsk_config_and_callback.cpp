@@ -214,8 +214,8 @@ void Vofa_Transmit_Task(void* argument)
     for (;;)
     {
         tempFloat[0] = R2.SliderArm.motor_4310.Get_Now_Angle();
-        tempFloat[1] = R2.SliderArm.CubicPlanner_4310.Get_Out_Pos();
-        tempFloat[2] = R2.WeaponHead.CubicPlanner_dm.Get_Out_Pos();
+        tempFloat[1] = R2.SliderArm.motor_2006_clamp.Get_Now_Angle();
+        tempFloat[2] = R2.SliderArm.motor_2006_clamp.Get_Now_Current();
         tempFloat[3] = R2.WeaponHead.briter_x.Get_Now_Angle();
         tempFloat[4] = R2.WeaponHead.briter_z.Get_Now_Angle();
         tempFloat[5] = flag_pick_begin;
