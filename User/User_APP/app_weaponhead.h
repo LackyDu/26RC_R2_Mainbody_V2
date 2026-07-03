@@ -16,8 +16,8 @@
 #define GRIPPER_READY_ANGLE_DM -1.5f
 #define GRIPPER_CATCH_ANGLE_DM -1.61f
 #define GRIPPER_ASSEMBLE_ANGLE_X 35.0f
-#define GRIPPER_ASSEMBLE_ANGLE_Z 3.0f
-#define GRIPPER_ASSEMBLE_ANGLE_DM -0.02f
+#define GRIPPER_ASSEMBLE_ANGLE_Z 18.0f
+#define GRIPPER_ASSEMBLE_ANGLE_DM 0.0f
 #define DIS_TO_RAG (2 * PI / 4.0f)
 
 extern uint8_t flag_weaponhead_start;

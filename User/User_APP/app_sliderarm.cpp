@@ -11,7 +11,7 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
     {
         vTaskDelay(10);
     }
-    if (KFS_Count <= 3)
+    if (KFS_Count < 3)
     {
         Arm_Ready();
     }
@@ -61,10 +61,10 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
 
 void Class_SliderArm::Arm_Ready()
 {
-    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.0f);
+    CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 1.8f);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.8f);
     Arm_Ready_Catch;
-    vTaskDelay(1000);
+    vTaskDelay(1800);
 }
 
 void Class_SliderArm::Arm_Catch_DEG200()
@@ -105,16 +105,20 @@ void Class_SliderArm::Arm_Catch_400()
 
 void Class_SliderArm::Arm_Receive_KFS()
 {
-    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.5f);
+    CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 1.5f);
     vTaskDelay(1500);
-    if (KFS_Count >= 2)
+    if (KFS_Count == 2)
     {
+        CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 0.5f);
+        vTaskDelay(500);
         return;
     }
     else if (KFS_Count == 0)
     {
-        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.5f);
-        vTaskDelay(2500);
+        CubicPlanner_4310.Set_Target_t(10.0f, 10.0f, 1.0f);
+        vTaskDelay(1000);
+        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
+        vTaskDelay(2000);
     }
     else if (KFS_Count == 1)
     {
@@ -145,21 +149,16 @@ void Class_SliderArm::Arm_Put_200()
     // CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
     // vTaskDelay(2000);
 
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.5f);
-    vTaskDelay(1500);
-    CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
-    vTaskDelay(800);
-    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 0.5f);
-    vTaskDelay(500);
     CubicPlanner_8009.Set_Target_t(0.3f, 0.0f, 0.5f);
     vTaskDelay(500);
     Arm_Release;
+    KFS_Count--;
     vTaskDelay(1500);
 }
 
 void Class_SliderArm::Arm_Get_Received()
 {
-    if (KFS_Count == 0)
+    if (KFS_Count == 3)
     {
         return;
     }
@@ -175,6 +174,12 @@ void Class_SliderArm::Arm_Get_Received()
     }
     Arm_Catch;
     vTaskDelay(1000);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.5f);
+    vTaskDelay(1500);
+    CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+    vTaskDelay(800);
+    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 1.5f);
+    vTaskDelay(1500);
 }
 
 //========================================================================

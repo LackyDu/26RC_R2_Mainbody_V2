@@ -49,6 +49,17 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
         {
             break;
         }
+        // 手动逻辑
+        if (flag_assemble_over)
+        {
+            flag_assemble_over = 0;
+            Gripper_Release;
+            vTaskDelay(500);
+            uint8_t buffer3[3] = {CHASSIS_TX_HEADER, 0x03,CHASSIS_TX_TAIL};
+            HAL_UART_Transmit(&huart10, buffer3, 3, 0xff);
+            vTaskDelay(2000);
+            break;
+        }
         if (flag_assemble_begin)
         {
             flag_assemble_begin = 0;
