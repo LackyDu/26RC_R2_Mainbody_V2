@@ -61,10 +61,10 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
 
 void Class_SliderArm::Arm_Ready()
 {
-    CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 1.8f);
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.8f);
+    CubicPlanner_8009.Set_Target_t(0.f, 0.0f, 3.0f);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 3.0f);
     Arm_Ready_Catch;
-    vTaskDelay(1800);
+    vTaskDelay(3000);
 }
 
 void Class_SliderArm::Arm_Catch_DEG200()
@@ -78,9 +78,9 @@ void Class_SliderArm::Arm_Catch_DEG200()
 
 void Class_SliderArm::Arm_Catch_0()
 {
-    CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 2.0f);
+    vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
 }
@@ -105,7 +105,7 @@ void Class_SliderArm::Arm_Catch_400()
 
 void Class_SliderArm::Arm_Receive_KFS()
 {
-    CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 1.5f);
+    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.5f);
     vTaskDelay(1500);
     if (KFS_Count == 2)
     {
@@ -149,8 +149,8 @@ void Class_SliderArm::Arm_Put_200()
     // CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
     // vTaskDelay(2000);
 
-    CubicPlanner_8009.Set_Target_t(0.3f, 0.0f, 0.5f);
-    vTaskDelay(500);
+    CubicPlanner_8009.Set_Target_t(0.3f, 0.0f, 1.5f);
+    vTaskDelay(1500);
     Arm_Release;
     KFS_Count--;
     vTaskDelay(1500);
@@ -164,7 +164,7 @@ void Class_SliderArm::Arm_Get_Received()
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.5f);
+        CubicPlanner_4310.Set_Target_t(33.0f, 0.0f, 2.5f);
         vTaskDelay(2500);
     }
     else if (KFS_Count == 2)
@@ -174,12 +174,14 @@ void Class_SliderArm::Arm_Get_Received()
     }
     Arm_Catch;
     vTaskDelay(1000);
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.5f);
-    vTaskDelay(1500);
+    CubicPlanner_4310.Set_Target_t(6.5f, -10.0f, 1.0f);
+    vTaskDelay(1000);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 2.0f);
+    vTaskDelay(2000);
     CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
     vTaskDelay(800);
-    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 1.5f);
-    vTaskDelay(1500);
+    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
+    vTaskDelay(2500);
 }
 
 //========================================================================
@@ -198,7 +200,7 @@ void Class_SliderArm::Init()
     // 达妙4310 8009初始化
     motor_4310.Init(&hfdcan2, 0x01, 0x11, Motor_DM_Control_Method_NORMAL_MIT, 40.0f, 30.0f, 10.0f, 10.261194f);
     motor_8009.Init(&hfdcan2, 0x02, 0x12, Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 45.0f, 54.0f, 41.044777);
-    motor_4310.Set_K_P(70.0f);
+    motor_4310.Set_K_P(50.0f);
     motor_4310.Set_K_D(1.5f);
     motor_8009.Set_K_P(300.0f);
     motor_8009.Set_K_D(100.0f);
