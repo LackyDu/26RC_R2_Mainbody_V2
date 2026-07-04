@@ -112,7 +112,7 @@ void Class_SliderArm::Arm_Receive_KFS()
         // 放置到位
         CubicPlanner_4310.Set_Target_t(10.0f, 5.0f, 1.5f);
         vTaskDelay(1500);
-        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
         vTaskDelay(2000);
 
         // 松夹爪
@@ -138,6 +138,9 @@ void Class_SliderArm::Arm_Put_200()
     Arm_Release;
     KFS_Count--;
     vTaskDelay(1500);
+    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
+
 }
 
 void Class_SliderArm::Arm_Get_Received()
@@ -149,7 +152,7 @@ void Class_SliderArm::Arm_Get_Received()
     // 手上有不用取 直接放
     if (KFS_Count == 2)
     {
-        CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+        CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 0.8f);
         vTaskDelay(800);
         CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
         vTaskDelay(2500);
@@ -158,13 +161,13 @@ void Class_SliderArm::Arm_Get_Received()
     {
         CubicPlanner_4310.Set_Target_t(10.0f, 10.0f, 1.0f);
         vTaskDelay(1000);
-        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
+        CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
         vTaskDelay(2000);
         Arm_Catch;
         vTaskDelay(1000);
         CubicPlanner_4310.Set_Target_t(10.0f, 0.0f, 2.0f);
         vTaskDelay(2000);
-        CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+        CubicPlanner_8009.Set_Target_t(-0.1f, 0.0f, 0.8f);
         vTaskDelay(800);
         CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
         vTaskDelay(2500);

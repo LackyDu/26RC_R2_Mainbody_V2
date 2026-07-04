@@ -39,7 +39,7 @@ public:
     void TIM_5ms_PeriodElapsedCallback();
 
 //private:
-    uint8_t KFS_Count = 0;
+    uint8_t KFS_Count = 2;
 };
 
 #endif

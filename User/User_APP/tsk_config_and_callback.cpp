@@ -165,9 +165,6 @@ void Task_Init()
     UART_DMA_Receive_init(&huart7, buffer_receive_7, buffer_receive_length_7); //取头臂视觉
     UART_DMA_Receive_init(&huart10, buffer_receive_10, buffer_receive_length_10); //机械臂视觉
 
-    //将USART2的485设置为发送模式
-    HAL_GPIO_WritePin(GPIOD, GPIO_PIN_4, GPIO_PIN_SET);
-
     // 使能调度时钟
     HAL_TIM_Base_Start_IT(&htim5);
 
@@ -245,7 +242,7 @@ void Vofa_Control_Task(void* argument)
         // R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 12.0f);
         flag_catch_state = Vofa_Slider3;
         flag_put_state = Vofa_Slider4;
-        // if (VofaData[16])
+        // if (VofaData[16])//按键2
         // {
         //     R2.WeaponHead.briter_x.Set_Angle_Zero();
         //     R2.WeaponHead.briter_z.Set_Angle_Zero();
@@ -272,10 +269,11 @@ void Get_WeaponHead_Task(void* argument)
  */
 void SliderArm_Task(void* argument)
 {
+    TickType_t xLastWakeTime = xTaskGetTickCount();
     while (1)
     {
         R2.SliderArm.TIM_Task_PeriodElapsedCallback();
-        vTaskDelay(5);
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(5));
     }
 }
 
