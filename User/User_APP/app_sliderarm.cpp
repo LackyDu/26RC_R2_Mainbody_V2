@@ -1,77 +1,60 @@
 #include "app_sliderarm.h"
 
 // 标志位
-uint8_t flag_arm_state = 0; // 抓取动作状态
+uint8_t flag_catch_state = 0; // 抓取动作状态
+uint8_t flag_put_state = 0; // 放置动作状态
 //========================================================================
 //=========================== 以下是滑轨臂控制相关 =============================
 //========================================================================
 void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
 {
-    while (!flag_sliderarm_start)
+    // 取KFS调用
+    if (flag_catch_state && KFS_Count < 2)
     {
-        vTaskDelay(10);
+        switch (flag_catch_state)
+        {
+        // -200
+        case 1:
+            {
+                Arm_Catch_DEG200();
+                break;
+            }
+        // 0
+        case 2:
+            {
+                Arm_Catch_0();
+                break;
+            }
+        // 200
+        case 3:
+            {
+                Arm_Catch_200();
+                break;
+            }
+        // 400
+        case 4:
+            {
+                Arm_Catch_400();
+                break;
+            }
+        }
+        Arm_Receive_KFS();
+        flag_catch_state = 0;
     }
-    if (KFS_Count < 3)
+    if (flag_put_state && KFS_Count > 0)
     {
-        Arm_Ready();
+        Arm_Get_Received();
+        Arm_Put_200();
+        flag_put_state = 0;
     }
-    while (!flag_arm_state)
-    {
-        vTaskDelay(10);
-    }
-    switch (flag_arm_state)
-    {
-    case 1:
-        {
-            flag_arm_state = 0;
-            Arm_Catch_DEG200();
-            Arm_Receive_KFS();
-            break;
-        }
-    case 2:
-        {
-            flag_arm_state = 0;
-            Arm_Catch_0();
-            Arm_Receive_KFS();
-            break;
-        }
-    case 3:
-        {
-            flag_arm_state = 0;
-            Arm_Catch_200();
-            Arm_Receive_KFS();
-            break;
-        }
-    case 4:
-        {
-            flag_arm_state = 0;
-            Arm_Catch_400();
-            Arm_Receive_KFS();
-            break;
-        }
-    case 5:
-        {
-            flag_arm_state = 0;
-            Arm_Get_Received();
-            Arm_Put_200();
-            break;
-        }
-    }
-}
-
-void Class_SliderArm::Arm_Ready()
-{
-    CubicPlanner_8009.Set_Target_t(0.f, 0.0f, 3.0f);
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 3.0f);
-    Arm_Ready_Catch;
-    vTaskDelay(3000);
 }
 
 void Class_SliderArm::Arm_Catch_DEG200()
 {
-    CubicPlanner_8009.Set_Target_t(2.0f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(5.85f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_8009.Set_Target_t(2.0f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(5.85f, 0.0f, 2.0f);
+    Arm_Ready_Catch;
+    vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
 }
@@ -80,6 +63,7 @@ void Class_SliderArm::Arm_Catch_0()
 {
     CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 2.0f);
     CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 2.0f);
+    Arm_Ready_Catch;
     vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
@@ -87,17 +71,19 @@ void Class_SliderArm::Arm_Catch_0()
 
 void Class_SliderArm::Arm_Catch_200()
 {
-    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(4.5f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(4.5f, 0.0f, 2.0f);
+    Arm_Ready_Catch;
+    vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Catch_400()
 {
-    CubicPlanner_8009.Set_Target_t(1.7f, 0.0f, 1.0f);
-    CubicPlanner_4310.Set_Target_t(5.45f, 0.0f, 1.0f);
+    CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(4.5f, 0.0f, 2.0f);
+    Arm_Ready_Catch;
     vTaskDelay(2000);
     Arm_Catch;
     vTaskDelay(1000);
@@ -105,50 +91,48 @@ void Class_SliderArm::Arm_Catch_400()
 
 void Class_SliderArm::Arm_Receive_KFS()
 {
+    // 机械臂竖起
     CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.5f);
     vTaskDelay(1500);
-    if (KFS_Count == 2)
+
+    // 存满了手持
+    if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 0.5f);
-        vTaskDelay(500);
-        return;
-    }
-    else if (KFS_Count == 0)
-    {
-        CubicPlanner_4310.Set_Target_t(10.0f, 10.0f, 1.0f);
+        CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.0f);
         vTaskDelay(1000);
-        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
-        vTaskDelay(2000);
-    }
-    else if (KFS_Count == 1)
-    {
-        CubicPlanner_4310.Set_Target_t(21.0f, 0.0f, 1.0f);
-        vTaskDelay(1000);
+        if (If_Received)
+        {
+            KFS_Count++;
+        }
     }
 
-    if (If_Received)
+    // 空的时候存下面
+    else if (KFS_Count == 0)
     {
-        KFS_Count++;
+        // 放置到位
+        CubicPlanner_4310.Set_Target_t(10.0f, 5.0f, 1.5f);
+        vTaskDelay(1500);
+        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
+        vTaskDelay(2000);
+
+        // 松夹爪
+        if (If_Received)
+        {
+            KFS_Count++;
+        }
+        Arm_Release;
+        vTaskDelay(1000);
+
+        // 恢复准备状态
+        CubicPlanner_4310.Set_Target_t(10.0f, -5.0f, 2.0f);
+        vTaskDelay(2000);
+        CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 1.5f);
+        vTaskDelay(1500);
     }
-    Arm_Release;
-    vTaskDelay(1000);
 }
 
 void Class_SliderArm::Arm_Put_200()
 {
-    // // 归位准备加速
-    // CubicPlanner_8009.Set_Target_t(1.4f, 0.0f, 3.0f);
-    // CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 3.0f);
-    // vTaskDelay(3500);
-    // // 加速冲击
-    // CubicPlanner_4310.Set_Target_t(15.0f, -23.0f, 1.2f);
-    // vTaskDelay(1200);
-    // // 松开夹爪
-    // Arm_Release;
-    // // 减速停下
-    // CubicPlanner_4310.Set_Target_t(12.0f, 0.0f, 0.3f);
-    // vTaskDelay(2000);
-
     CubicPlanner_8009.Set_Target_t(0.3f, 0.0f, 1.5f);
     vTaskDelay(1500);
     Arm_Release;
@@ -158,30 +142,33 @@ void Class_SliderArm::Arm_Put_200()
 
 void Class_SliderArm::Arm_Get_Received()
 {
-    if (KFS_Count == 3)
+    // 机械臂竖起
+    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
+    vTaskDelay(1000);
+
+    // 手上有不用取 直接放
+    if (KFS_Count == 2)
     {
-        return;
+        CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+        vTaskDelay(800);
+        CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
+        vTaskDelay(2500);
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(33.0f, 0.0f, 2.5f);
+        CubicPlanner_4310.Set_Target_t(10.0f, 10.0f, 1.0f);
+        vTaskDelay(1000);
+        CubicPlanner_4310.Set_Target_t(35.0f, 0.0f, 2.0f);
+        vTaskDelay(2000);
+        Arm_Catch;
+        vTaskDelay(1000);
+        CubicPlanner_4310.Set_Target_t(10.0f, 0.0f, 2.0f);
+        vTaskDelay(2000);
+        CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
+        vTaskDelay(800);
+        CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
         vTaskDelay(2500);
     }
-    else if (KFS_Count == 2)
-    {
-        CubicPlanner_4310.Set_Target_t(21.0f, 0.0f, 1.0f);
-        vTaskDelay(1000);
-    }
-    Arm_Catch;
-    vTaskDelay(1000);
-    CubicPlanner_4310.Set_Target_t(6.5f, -10.0f, 1.0f);
-    vTaskDelay(1000);
-    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 2.0f);
-    vTaskDelay(2000);
-    CubicPlanner_8009.Set_Target_t(-0.3f, 0.0f, 0.8f);
-    vTaskDelay(800);
-    CubicPlanner_4310.Set_Target_t(1.5f, 0.0f, 2.5f);
-    vTaskDelay(2500);
 }
 
 //========================================================================
