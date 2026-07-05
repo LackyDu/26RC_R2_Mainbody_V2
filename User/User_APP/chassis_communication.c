@@ -110,6 +110,10 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_catch_state = 3;
         }
+        if (buffer[1] == 0x07)
+        {
+            flag_put_state = 1;
+        }
     }
 }
 

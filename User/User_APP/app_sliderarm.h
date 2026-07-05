@@ -3,6 +3,7 @@
 
 #include "dvc_motor_dm_h7.h"
 #include "dvc_motor_dji_h7.h"
+#include "chassis_communication.h"
 #include "alg_CubicPlanner.h"
 #include "cmsis_os.h"
 
@@ -39,7 +40,7 @@ public:
     void TIM_5ms_PeriodElapsedCallback();
 
 //private:
-    uint8_t KFS_Count = 2;
+    uint8_t KFS_Count = 0;
 };
 
 #endif

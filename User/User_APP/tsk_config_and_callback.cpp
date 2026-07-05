@@ -29,7 +29,6 @@ extern "C" {
 
 /* 全局初始化完成标志位 ---------------------------------------------------------*/
 volatile bool init_finished = false;
-volatile bool music_flag = 0;
 volatile bool init_flag = 0;
 volatile bool ring_flag = 0;
 /* 全局共享变量 ---------------------------------------------------------*/
@@ -179,7 +178,6 @@ void Task_Init()
 
     init_finished = true;
     init_flag = true;
-    music_flag = true;
 }
 
 /**
@@ -218,7 +216,7 @@ void Vofa_Transmit_Task(void* argument)
         tempFloat[5] = flag_pick_begin;
         tempFloat[6] = flag_assemble_begin;
         tempFloat[7] = flag_vision_receive;
-        tempFloat[8] = flag_assemble_over;
+        tempFloat[8] = flag_catch_state;
 
         Vofa_Transmit(&huart1, 9);
 
@@ -240,8 +238,8 @@ void Vofa_Control_Task(void* argument)
     {
         // R2.SliderArm.CubicPlanner_clamp.Set_Target_v(Vofa_Slider1, 0.0f, 12.0f);
         // R2.SliderArm.CubicPlanner_4310.Set_Target_v(Vofa_Slider2, 0.0f, 12.0f);
-        flag_catch_state = Vofa_Slider3;
-        flag_put_state = Vofa_Slider4;
+        // f  lag_catch_state = Vofa_Slider3;
+        // flag_put_state = Vofa_Slider4;
         // if (VofaData[16])//按键2
         // {
         //     R2.WeaponHead.briter_x.Set_Angle_Zero();
@@ -288,11 +286,6 @@ void Buzzer_Task(void* argument)
         {
             R2.Buzzer.After_Initialization();
             init_flag = 0;
-        }
-        if (music_flag)
-        {
-            R2.Buzzer.See_You_Again();
-            music_flag = 0;
         }
         if (ring_flag)
         {

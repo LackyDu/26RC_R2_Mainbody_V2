@@ -45,6 +45,12 @@ void Class_SliderArm::TIM_Task_PeriodElapsedCallback()
     {
         Arm_Get_Received();
         Arm_Put_200();
+
+        // 给底盘发送存放完成
+        uint8_t buffer1[3] = {CHASSIS_TX_HEADER, 0x07,CHASSIS_TX_TAIL};
+        HAL_UART_Transmit(&huart10, buffer1, 3, 0xff);
+
+        // 清空标志位
         flag_put_state = 0;
     }
 }
@@ -137,17 +143,18 @@ void Class_SliderArm::Arm_Put_200()
     vTaskDelay(1500);
     Arm_Release;
     KFS_Count--;
-    vTaskDelay(1500);
-    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    vTaskDelay(1800);
+    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 2.0f);
+    CubicPlanner_4310.Set_Target_t(5.1f, 0.0f, 2.0f);
+    vTaskDelay(2000);
 
 }
 
 void Class_SliderArm::Arm_Get_Received()
 {
-    // 机械臂竖起
-    CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
-    vTaskDelay(1000);
+    // // 机械臂竖起
+    // CubicPlanner_8009.Set_Target_t(0.0f, 0.0f, 1.0f);
+    // vTaskDelay(1000);
 
     // 手上有不用取 直接放
     if (KFS_Count == 2)
@@ -159,8 +166,8 @@ void Class_SliderArm::Arm_Get_Received()
     }
     else if (KFS_Count == 1)
     {
-        CubicPlanner_4310.Set_Target_t(10.0f, 10.0f, 1.0f);
-        vTaskDelay(1000);
+        CubicPlanner_4310.Set_Target_t(10.0f, 5.0f, 1.5f);
+        vTaskDelay(1500);
         CubicPlanner_4310.Set_Target_t(38.0f, 0.0f, 2.0f);
         vTaskDelay(2000);
         Arm_Catch;
