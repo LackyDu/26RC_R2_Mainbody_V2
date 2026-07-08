@@ -102,10 +102,6 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         {
             flag_catch_state = 1;
         }
-        if (buffer[1] == 0x05)
-        {
-            flag_catch_state = 2;
-        }
         if (buffer[1] == 0x06)
         {
             flag_catch_state = 3;
@@ -113,6 +109,10 @@ void get_chassis_data(uint8_t* buffer, uint8_t length)
         if (buffer[1] == 0x07)
         {
             flag_put_state = 1;
+        }
+        if (buffer[1] == 0x08)
+        {
+            flag_weaponhead_start = 1;
         }
     }
 }

@@ -33,7 +33,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
     CubicPlanner_dm.Set_Target_t(GRIPPER_CATCH_ANGLE_DM, 0.0f, 0.1f);
     vTaskDelay(100);
     Gripper_Catch;
-    vTaskDelay(400);
+    vTaskDelay(800);
     CubicPlanner_dm.Set_Target_t(GRIPPER_ASSEMBLE_ANGLE_DM, 0.0f, 0.3f);
     vTaskDelay(300);
     // 给底盘发送取头完成信号
@@ -57,7 +57,7 @@ void Class_WeaponHead::TIM_Task_PeriodElapsedCallback()
             vTaskDelay(500);
             uint8_t buffer3[3] = {CHASSIS_TX_HEADER, 0x03,CHASSIS_TX_TAIL};
             HAL_UART_Transmit(&huart10, buffer3, 3, 0xff);
-            vTaskDelay(2000);
+            vTaskDelay(1000);
             break;
         }
         if (flag_assemble_begin)

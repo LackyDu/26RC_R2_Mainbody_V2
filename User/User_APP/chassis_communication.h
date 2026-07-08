@@ -29,6 +29,7 @@ extern uint8_t flag_catch_state;
 extern uint8_t flag_put_state;
 // 视觉坐标
 extern float vision_pos_x;
+extern uint8_t flag_weaponhead_start;
 
 void get_chassis_data(uint8_t* buffer, uint8_t length); //底盘数据解码函数
 void get_vision_data(uint8_t* buffer, uint8_t length); //视觉数据解码函数

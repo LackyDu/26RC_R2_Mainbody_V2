@@ -9,12 +9,13 @@
 
 #define Arm_Ready_Catch CubicPlanner_clamp.Set_Target_t(0.0f, 0.0f, 1.0f)
 #define Arm_Catch CubicPlanner_clamp.Set_Target_t(3.5f, 0.0f, 1.0f)
-#define Arm_Release CubicPlanner_clamp.Set_Target_t(2.2f, 0.0f, 1.0f)
+#define Arm_Release CubicPlanner_clamp.Set_Target_t(2.3f, 0.0f, 1.0f)
 #define If_Received  motor_2006_clamp.Get_Now_Current() > 4.0f ? true : false
 
 extern uint8_t flag_catch_state;
 extern uint8_t flag_put_state;
 extern uint8_t flag_sliderarm_start;
+extern volatile bool ring_flag;
 
 class Class_SliderArm
 {

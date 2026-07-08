@@ -7,7 +7,7 @@
 #include "Robot.h"
 
 // 启动标志位
-uint8_t flag_weaponhead_start = 1;
+uint8_t flag_weaponhead_start = 0;
 uint8_t flag_sliderarm_start = 1;
 
 /**
@@ -29,6 +29,7 @@ void Class_Robot::WeapponHead_SliderArm_Init_Pos()
     SliderArm.CubicPlanner_8009.Set_Target_t(-0.5f, 0.0f, 2.0f);
 
     // 取头初始化
+    Gripper_Release;
     WeaponHead.CubicPlanner_x.Set_Target_t(GRIPPER_READY_ANGLE_X, 0.0f, 2.0f);
     WeaponHead.CubicPlanner_z.Set_Target_t(GRIPPER_READY_ANGLE_Z, 0.0f, 2.0f);
     WeaponHead.CubicPlanner_dm.Set_Target_t(0.0f, 0.0f, 2.0f);
